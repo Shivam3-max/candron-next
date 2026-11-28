@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     if (customer && input.saveAddress) {
       await saveAddress(customer.id, parseAddress({ ...input.address, label: input.company || '' })).catch(() => {})
     }
-    const { url, orderNumber, offline } = await createCheckout(input, siteOrigin(req), customer?.id ?? null)
+    const { url, orderNumber, offline } = await createCheckout(input, siteOrigin(req), customer?.id ?? null, clientIp(req))
     return NextResponse.json({ url, orderNumber, offline })
   } catch (error) {
     if (isShopError(error)) return NextResponse.json({ error: error.message }, { status: 400 })

@@ -220,6 +220,12 @@ export async function isTaxExempt(email: string) {
   return rows[0]?.s === 'approved'
 }
 
+/** True when this signed-in customer's tax exemption was approved by an admin. */
+export async function isTaxExemptCustomer(customerId: number) {
+  const [rows] = await getDb().execute<(RowDataPacket & { s: string })[]>('SELECT tax_exempt_status s FROM customers WHERE id=? LIMIT 1', [customerId])
+  return rows[0]?.s === 'approved'
+}
+
 // ── Order and quote history ──────────────────────────────────────────────
 
 export type AccountOrderRow = RowDataPacket & { id: number; order_number: string; access_token: string; status: string; currency: string; total: string; created_at: Date; payment_terms: string; items: string }

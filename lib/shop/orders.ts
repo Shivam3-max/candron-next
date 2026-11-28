@@ -12,8 +12,9 @@ import { toUsd, usdCadRate, usdFactor } from '@/lib/shop/fx'
 import { formatPostal, isCountry, isPostalCode, isRegion } from '@/lib/shop/regions'
 import { findYard, getShopSettings, overOnlineLimit, shopIsOpen, stripeLiveMode, type PickupYard, type ShopSettings } from '@/lib/shop/settings'
 import { fromCents, stripe, toCents } from '@/lib/shop/stripe'
-import { sendCheckoutReminder, sendOrderEmails } from '@/lib/shop/email'
-import { isTaxExempt } from '@/lib/shop/customers'
+import { alertTeam, sendCheckoutReminder, sendOrderEmails } from '@/lib/shop/email'
+import { isTaxExempt, isTaxExemptCustomer } from '@/lib/shop/customers'
+import { rateLimited } from '@/lib/rate-limit'
 import { isOrderNumber, orderNumberFor, type OrderStatus, type PaymentTerms } from '@/lib/shop/order-status'
 
 export class ShopError extends Error {}
@@ -302,7 +303,18 @@ function invoiceFields(settings: ShopSettings, poNumber: string) {
   return fields.slice(0, 4).map(f => ({ name: f.name.slice(0, 40), value: f.value.slice(0, 140) }))
 }
 
-async function createStripeCustomer(d: { contact: OrderDraft['contact']; fulfilment: string; ship: Address; yard: string }, settings: ShopSettings, orderNumber: string) {
+/**
+ * Tax exemption applies only to a buyer we know: the signed-in account whose certificate an admin
+ * approved, or a quote the team prepared for that customer's email. A typed-in email alone never
+ * makes a cart order tax-exempt (anyone could type an exempt customer's address).
+ */
+async function exemptBuyer(d: { contact: { email: string }; customerId?: number | null; quoteId?: number | null }) {
+  if (d.customerId) return isTaxExemptCustomer(d.customerId).catch(() => false)
+  if (d.quoteId) return isTaxExempt(d.contact.email).catch(() => false)
+  return false
+}
+
+async function createStripeCustomer(d: { contact: OrderDraft['contact']; fulfilment: string; ship: Address; yard: string; customerId?: number | null; quoteId?: number | null }, settings: ShopSettings, orderNumber: string) {
   const name = d.contact.company || d.contact.name
   const a = d.ship
   // Billing address = the buyer's; "shipping" = the address tax is based on (Stripe Tax uses it first)
@@ -310,7 +322,7 @@ async function createStripeCustomer(d: { contact: OrderDraft['contact']; fulfilm
     ? { line1: a.line1, line2: a.line2 || undefined, city: a.city, state: a.region, postal_code: a.postal, country: a.country }
     : undefined
   // Buyers whose exemption certificate an admin approved are not charged sales tax by Stripe Tax
-  const exempt = await isTaxExempt(d.contact.email).catch(() => false)
+  const exempt = await exemptBuyer(d)
   return stripe().customers.create({
     email: d.contact.email, name, phone: d.contact.phone, address: billing ?? taxAddress(d, settings), tax_exempt: exempt ? 'exempt' : 'none',
     shipping: { name, phone: d.contact.phone, address: taxAddress(d, settings) },
@@ -408,6 +420,25 @@ export async function openCheckout(args: {
   return session.url
 }
 
+/** Open unpaid over-limit orders per email, and new ones per visitor per day. */
+const OFFLINE_OPEN_PER_EMAIL = 2
+const OFFLINE_PER_VISITOR_PER_DAY = 2
+
+/**
+ * Over-limit orders hold stock for days with no payment, so cap them: otherwise one visitor with a few
+ * throwaway emails could hold every unit. Buyers past the cap are pointed to accounting.
+ */
+async function assertMayHoldOffline(conn: PoolConnection, email: string, clientKey: string, settings: ShopSettings) {
+  const contact = settings.accountingEmail.split(',')[0]?.trim() || 'our accounting team'
+  const [open] = await conn.execute<(RowDataPacket & { n: number })[]>("SELECT COUNT(*) n FROM orders WHERE email=? AND status='awaiting_offline'", [email])
+  if (Number(open[0]?.n) >= OFFLINE_OPEN_PER_EMAIL) {
+    throw new ShopError(`You already have orders waiting for payment. Please contact ${contact} to complete them or add to them.`)
+  }
+  if (rateLimited(`offline:${clientKey}`, OFFLINE_PER_VISITOR_PER_DAY, 24 * 60 * 60_000)) {
+    throw new ShopError(`For more orders over the online limit today, please contact ${contact} or call us.`)
+  }
+}
+
 /** Marks an order whose Stripe page couldn't be opened as cancelled and frees its holds. */
 export async function abandonOrder(orderId: number, error: unknown) {
   console.error('[shop] Stripe checkout failed', error instanceof Error ? error.message : error)
@@ -421,7 +452,7 @@ export async function abandonOrder(orderId: number, error: unknown) {
  * Above it: the order is placed, stock is held for a few business days and accounting arranges payment
  * (returns the order page URL).
  */
-export async function createCheckout(input: CheckoutInput, origin: string, customerId: number | null = null) {
+export async function createCheckout(input: CheckoutInput, origin: string, customerId: number | null = null, clientKey = 'unknown') {
   if (!(await shopIsOpen())) throw new ShopError('Online ordering is not available right now. Please request a quote.')
   const settings = await getShopSettings()
   const created = await inTransaction(async conn => {
@@ -432,6 +463,7 @@ export async function createCheckout(input: CheckoutInput, origin: string, custo
     const plan = await planCheckout(settings, priced, input.fulfilment, input.yard, input.address)
     if (plan.errors.length) throw new ShopError(plan.errors[0])
     if (!plan.freight?.ok) throw new ShopError(plan.freight?.error ?? 'Please enter the delivery address.')
+    if (plan.offline) await assertMayHoldOffline(conn, input.email, clientKey, settings)
     const draft: OrderDraft = {
       currency: plan.currency,
       lines: plan.lines.map(l => ({ productId: l.id, sku: l.sku, name: l.name, slug: l.slug, unitPrice: l.chargePrice, quantity: l.quantity })),
@@ -473,11 +505,12 @@ type InvoiceOrderRow = RowDataPacket & {
   id: number; order_number: string; access_token: string; status: OrderStatus; currency: string; subtotal: string; freight: string; freight_note: string
   deposit_amount: string; payment_terms: PaymentTerms; customer_name: string; company: string; email: string; phone: string; po_number: string
   fulfilment: 'delivery' | 'pickup'; ship_line1: string; ship_line2: string; ship_city: string; ship_region: string; ship_postal: string; ship_country: string
-  pickup_yard: string; fx_rate: string | null; freight_status: string
+  pickup_yard: string; fx_rate: string | null; freight_status: string; customer_id: number | null; quote_id: number | null
   stripe_customer_id: string | null; stripe_invoice_id: string | null; freight_invoice_id: string | null
 }
 
 const draftOf = (order: InvoiceOrderRow) => ({
+  customerId: order.customer_id, quoteId: order.quote_id,
   contact: { name: order.customer_name, company: order.company, email: order.email, phone: order.phone, poNumber: order.po_number, notes: '' },
   fulfilment: order.fulfilment,
   ship: { line1: order.ship_line1, line2: order.ship_line2, city: order.ship_city, region: order.ship_region, postal: order.ship_postal, country: order.ship_country },
@@ -495,9 +528,17 @@ async function sendStripeInvoice(order: InvoiceOrderRow, settings: ShopSettings,
   const methods = paymentMethodsFor(settings, order.currency, args.amountCad).filter(m => m !== 'link') as Stripe.InvoiceCreateParams.PaymentSettings.PaymentMethodType[]
   if (!methods.length) throw new ShopError('This amount is above the online payment limit. Arrange payment through accounting and record it with “Mark paid (offline)”.')
   const s = stripe()
-  const customerId = order.stripe_customer_id || (await createStripeCustomer(draftOf(order), settings, order.order_number)).id
+  let customerId = order.stripe_customer_id
+  if (!customerId) {
+    customerId = (await createStripeCustomer(draftOf(order), settings, order.order_number)).id
+    // Saved straight away so a retry uses the same customer (and so the same invoice, below)
+    await getDb().execute('UPDATE orders SET stripe_customer_id=COALESCE(stripe_customer_id, ?) WHERE id=?', [customerId, order.id])
+  }
   const currency = order.currency.toLowerCase()
   const total = args.lines.reduce((sum, l) => sum + toCents(l.amount), 0)
+  // The same key on a retry returns the same invoice (Stripe keeps keys 24 h), and each line has its own
+  // key, so an attempt that failed half-way never adds a line twice.
+  const key = `invoice-${order.id}-${args.kind}-${total}`
   const invoice = await s.invoices.create({
     customer: customerId,
     collection_method: 'send_invoice',
@@ -515,12 +556,17 @@ async function sendStripeInvoice(order: InvoiceOrderRow, settings: ShopSettings,
         payment_method_options: { acss_debit: { verification_method: 'automatic', mandate_options: { transaction_type: 'business' } } },
       }),
     },
-  }, { idempotencyKey: `invoice-${order.id}-${args.kind}-${total}` })
-  for (const l of args.lines) {
+  }, { idempotencyKey: key })
+  if (invoice.status === 'open' || invoice.status === 'paid') {
+    // An earlier attempt got all the way through; reuse that invoice
+    return { finalized: invoice, customerId, due: invoice.due_date ? new Date(invoice.due_date * 1000).toISOString().slice(0, 10) : null }
+  }
+  if (invoice.status !== 'draft') throw new ShopError(`Stripe has this invoice as ${invoice.status}. Check it in the Stripe dashboard before sending another.`)
+  for (const [i, l] of args.lines.entries()) {
     if (l.amount <= 0) continue
     await s.invoiceItems.create({
       customer: customerId, invoice: invoice.id!, currency, amount: toCents(l.amount), description: l.description.slice(0, 500), tax_behavior: 'exclusive', tax_code: l.taxCode,
-    })
+    }, { idempotencyKey: `${key}-line-${i}` })
   }
   const finalized = await s.invoices.finalizeInvoice(invoice.id!)
   await s.invoices.sendInvoice(finalized.id!).catch(error => console.warn('[shop] Stripe could not email the invoice', error instanceof Error ? error.message : error))
@@ -680,9 +726,23 @@ async function onSessionCompleted(session: Stripe.Checkout.Session) {
   const method = await describePayment(pi)
   const paid = session.payment_status === 'paid'
   const invoiceId = typeof session.invoice === 'string' ? session.invoice : session.invoice?.id ?? null
+  let review: { id: number; status: string } | null = null
   const result = await inTransaction(async conn => {
     const order = await lockOrder(conn, session)
-    if (!order || order.status !== 'pending_payment') return null
+    if (!order) return null
+    if (order.status !== 'pending_payment') {
+      // The buyer paid on a page whose order was already retired (a newer attempt replaced it, or it was
+      // cancelled). Stripe has the money but nothing here records a sale: a person must decide.
+      if (RETIRED.includes(order.status)) {
+        const [seen] = await conn.execute<RowDataPacket[]>("SELECT 1 FROM order_events WHERE order_id=? AND event='payment_needs_review'", [order.id])
+        if (!seen.length) {
+          if (pi) await conn.execute('UPDATE orders SET stripe_payment_intent=COALESCE(stripe_payment_intent, ?) WHERE id=?', [pi, order.id])
+          await addEvent(conn, order.id, 'payment_needs_review', `Payment ${paid ? 'received' : 'started'} (${fromCents(session.amount_total).toFixed(2)}${method ? `, ${method}` : ''}) on a ${order.status} order. Refund it in Stripe or re-open the order.`)
+          review = { id: order.id, status: order.status }
+        }
+      }
+      return null
+    }
     const isDeposit = order.payment_terms === 'deposit'
     await takeStock(conn, order.id, isDeposit)
     const tax = fromCents(session.total_details?.amount_tax)
@@ -707,7 +767,15 @@ async function onSessionCompleted(session: Stripe.Checkout.Session) {
   })
   if (result && invoiceId) await recordReceiptInvoice(result.id, invoiceId)
   if (result) await sendOrderEmails(result.id, !paid ? 'processing' : result.isDeposit ? 'deposit' : 'paid')
+  const r = review as { id: number; status: string } | null
+  if (r) {
+    await alertTeam(r.id, 'payment received on a closed order',
+      `Stripe took a payment of ${fromCents(session.amount_total).toFixed(2)} ${(session.currency ?? '').toUpperCase()} for an order that is ${r.status}. No stock was taken and the buyer has no confirmation. Check stock, then either refund the payment in Stripe or contact the buyer to complete the order.`)
+  }
 }
+
+/** Orders that no longer take a payment; a payment for one needs a person. */
+const RETIRED: OrderStatus[] = ['cancelled', 'expired', 'payment_failed']
 
 /** Keeps the link to the PDF invoice Stripe created for a checkout payment. */
 async function recordReceiptInvoice(orderId: number, invoiceId: string) {
@@ -1109,6 +1177,20 @@ export async function runDailyTasks(force = false) {
       await addEvent(getDb(), o.id, 'balance_reminder', `Reminder ${due} of ${reminderDays.length}${sent ? ' emailed' : ' (email not sent)'}`)
       reminders += 1
     }
+  }
+  // Over-limit orders whose stock hold ran out unpaid: the units are on sale again, so tell the team
+  // (they extend the hold or cancel). Clearing hold_until makes this fire once per lapse.
+  const [lapsed] = await getDb().execute<(RowDataPacket & { id: number; hold_until: Date })[]>(
+    "SELECT id, hold_until FROM orders WHERE status='awaiting_offline' AND hold_until IS NOT NULL AND hold_until < UTC_TIMESTAMP()",
+  )
+  for (const o of lapsed) {
+    const [u] = await getDb().execute<ResultSetHeader>('UPDATE orders SET hold_until=NULL WHERE id=? AND hold_until IS NOT NULL', [o.id])
+    if (!u.affectedRows) continue
+    const until = new Date(o.hold_until).toISOString().slice(0, 10)
+    await addEvent(getDb(), o.id, 'hold_lapsed', `Stock hold ended ${until} without payment; the units can be bought by others`)
+    await alertTeam(o.id, 'unpaid order: stock hold ended',
+      `The stock hold on this order (over the online limit, paid through accounting) ended on ${until} and no payment was recorded. The units are available to other buyers again. Extend the hold, record the payment, or cancel the order in admin.`)
+    flagged += 1
   }
   return { skipped: false, reminders, flagged }
 }

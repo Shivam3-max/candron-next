@@ -9,6 +9,7 @@ import { formatMoney, isQuoteNumber, quoteNumberFor, type PaymentTerms } from '@
 import { findYard, getShopSettings, overOnlineLimit, shopIsOpen } from '@/lib/shop/settings'
 import { usdCadRate } from '@/lib/shop/fx'
 import { sendOrderEmails } from '@/lib/shop/email'
+import { stripe } from '@/lib/shop/stripe'
 import {
   abandonOrder, addBusinessDays, addEvent, depositOf, inTransaction, insertOrder, issueInvoice, openCheckout, ShopError, takeStock,
   tokenMatches, validateAddress, type OrderDraft,
@@ -261,6 +262,22 @@ export async function acceptQuote(number: string, token: string, opts: { poNumbe
   // The online limit is in CAD; USD quotes are compared at the Bank of Canada rate
   const amountCad = found.quote.currency === 'USD' ? found.total * (await usdCadRate().catch(() => { throw new ShopError('We couldn’t confirm the exchange rate. Please try again shortly.') })).cadPerUsd : found.total
   const offline = overOnlineLimit(settings, amountCad)
+  // A previous attempt's Stripe page may still be open. Close it in Stripe before replacing that
+  // order, so the buyer can't pay for the retired one. If it can't be closed, it was just paid.
+  if (found.quote.order_id) {
+    const [prev] = await getDb().execute<(RowDataPacket & { status: string; stripe_session_id: string | null })[]>('SELECT status, stripe_session_id FROM orders WHERE id=?', [found.quote.order_id])
+    if (prev[0]?.status === 'pending_payment' && prev[0].stripe_session_id) {
+      try {
+        const s = await stripe().checkout.sessions.retrieve(prev[0].stripe_session_id)
+        if (s.status === 'complete') throw new ShopError('Your payment for this quote is being processed. Please check your email for the confirmation.')
+        if (s.status === 'open') await stripe().checkout.sessions.expire(s.id)
+      } catch (error) {
+        if (error instanceof ShopError) throw error
+        console.error('[quotes] could not close the earlier payment page', error instanceof Error ? error.message : error)
+        throw new ShopError('We couldn’t update the payment page. Please try again in a minute.')
+      }
+    }
+  }
   const created = await inTransaction(async conn => {
     const [locked] = await conn.execute<QuoteRecord[]>('SELECT * FROM quotes WHERE id=? FOR UPDATE', [found.quote.id])
     const q = locked[0]

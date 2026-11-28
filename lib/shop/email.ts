@@ -145,6 +145,29 @@ export async function sendOrderEmails(orderId: number, kind: OrderEmailKind, ref
 }
 
 /**
+ * Something on an order needs a person (a payment that arrived for a retired order, a lapsed
+ * stock hold). Goes to sales and accounting. Never throws; returns true when sent.
+ */
+export async function alertTeam(orderId: number, subject: string, message: string): Promise<boolean> {
+  if (!isMailConfigured()) { console.warn(`[shop] SMTP not configured; alert for order ${orderId} not sent: ${subject}`); return false }
+  try {
+    const settings = await getShopSettings()
+    const to = [...new Set([...list(settings.notifyEmail || teamAddress()), ...list(settings.accountingEmail)])]
+    if (!to.length) return false
+    const [rows] = await getDb().execute<(RowDataPacket & { order_number: string })[]>('SELECT order_number FROM orders WHERE id=?', [orderId])
+    const number = rows[0]?.order_number ?? `#${orderId}`
+    await sendMail({
+      to, subject: `Action needed: ${subject} (${number})`,
+      text: `${message}\n\nOrder ${number}: ${SITE}/admin/orders?id=${orderId}`,
+    })
+    return true
+  } catch (error) {
+    console.warn('[shop] team alert failed', error instanceof Error ? error.message : error)
+    return false
+  }
+}
+
+/**
  * One reminder for a buyer who left the Stripe page, sent only because they ticked
  * "email me a link to finish" at checkout (express consent). Returns true when sent.
  */

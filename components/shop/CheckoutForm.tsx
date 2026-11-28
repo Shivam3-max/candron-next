@@ -119,7 +119,7 @@ export default function CheckoutForm() {
           <legend>1 · Contact</legend>
           {account
             ? <p className="shop-signin-hint">Signed in as {account.email}. This order will appear in <Link href="/account">your account</Link>.</p>
-            : <p className="shop-signin-hint">Ordered before? <Link href="/account/login?next=%2Fcheckout">Sign in</Link> to use your saved details and addresses, or continue as a guest.</p>}
+            : <p className="shop-signin-hint">Ordered before? <Link href="/account/login?next=%2Fcheckout">Sign in</Link> to use your saved details and addresses, or continue as a guest. Tax-exempt buyers: sign in so your approved certificate applies.</p>}
           <div className="shop-grid">
             <label><span>Full name *</span><input required autoComplete="name" value={contact.name} onChange={e => setC('name', e.target.value)} /></label>
             <label><span>Company</span><input autoComplete="organization" value={contact.company} onChange={e => setC('company', e.target.value)} /></label>
