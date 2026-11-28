@@ -1,17 +1,17 @@
 # Online ordering: production readiness audit and go-live plan
 
-Audit date: Nov 28 2026. Code: `main` at `37c53be`, plus the fixes listed in section 3 (not yet committed).
+Audit date: Nov 28 2026. Fixes committed in `47d022c`; full payment journeys tested end to end against a local Stripe stand-in on the same day.
 Payments: Stripe (Checkout for card and bank debit, Stripe Invoices for balances and freight, Stripe Tax).
 
 ## 1. Verdict
 
-The ordering code is ready for a Stripe test-mode run. The audit found 5 bugs, all fixed and re-tested (section 3).
+The ordering code is ready. The audit found 5 bugs, all fixed and re-tested (section 3). Because the Stripe keys arrive last, every payment journey has been tested end to end against a **local Stripe stand-in** and mail catcher (section 2), so the real-Stripe run shrinks to a half-day check of what only Stripe itself can show (phase 3).
 Going live is now blocked by setup and content, not code:
 
 1. **Client inputs:** the open answers, the tax registration numbers, and the T&Cs document.
 2. **Stripe account setup:** activation, Stripe Tax registrations, payment methods and the webhook (phase 1).
 3. **Hosting configuration:** environment variables, the daily cron job and backups (phase 2).
-4. **A full Stripe test-mode run** with real emails (phase 3).
+4. **A short Stripe test-mode run** once the keys arrive (phase 3).
 
 Two items need a decision before launch: the scope of tax exemptions (4.1) and returning stock after a refund (4.2).
 
@@ -20,6 +20,8 @@ Two items need a decision before launch: the scope of tax exemptions (4.1) and r
 | Area | How | Result |
 |---|---|---|
 | Automated end-to-end checks | [`tests/shop-e2e.mjs`](../tests/shop-e2e.mjs): 45 checks against a scratch database and a test server | **45/45 pass** after the fixes (3 failed before) |
+| Full payment journeys | [`tests/shop-e2e-stripe.mjs`](../tests/shop-e2e-stripe.mjs): 56 checks through the Stripe stand-in ([`tests/fake-services.mjs`](../tests/fake-services.mjs)) with every email caught | **56/56 pass** |
+| Buyer walk-through | In the browser: product page → cart → checkout → payment page → order page → confirmation email; checkout at phone width | Works; no horizontal scrolling on a phone |
 | Database migrations | Fresh install, plus an upgrade of a copy of the current catalog database, run twice | Pass. Safe to re-run. Hostinger runs them on every build |
 | Type check, lint, production build | `tsc`, `eslint` on the shop code, `next build` | Pass. 11 lint errors remain on marketing pages (apostrophes), not in the shop |
 | Checkout page | In the browser | Renders. Sign-in hint for tax-exempt buyers shows |
@@ -41,14 +43,25 @@ Two items need a decision before launch: the scope of tax exemptions (4.1) and r
 - **Daily job and concurrency:** the daily job needs its secret and runs once a day; two buyers racing for the last units means only one succeeds.
 - **Abuse and alerts:** caps on stock locking by one visitor; alerts for lapsed holds and late payments.
 
-**Not tested yet** (needs real Stripe keys and SMTP; this is the phase 3 test-mode run):
-- Stripe Checkout pages.
-- Stripe Tax amounts by province.
-- Invoice PDFs.
-- Bank debit.
-- USD charges.
-- Delivery of every email.
-- A walk-through on a phone.
+**What the 56 payment-journey checks cover** (the stand-in plays Stripe: it takes the same API calls, shows a payment page, and sends signed webhooks back; emails go to a local catcher):
+- **Card order:** Stripe page with card, Link and bank debit; 13% HST; paid with Stripe's totals; unit marked Sold; receipt invoice with the GST/HST number, PO and terms; buyer, sales and accounting emailed; order page.
+- **Freight invoice:** can't ship before it's sent or paid; the invoice (freight + offloading) is created, emailed and paid; tax and totals update; then it ships with a tracking email.
+- **Refunds:** partial, then the rest; the webhook agrees; over-refunding is refused; the buyer is emailed each time.
+- **Bank debit:** processing, then cleared → paid; or failed → stock returned and the buyer told.
+- **Declined card, "back to shop", page expiry:** stock held then released; one reminder email for buyers who opted in.
+- **Tax by place:** Quebec 14.975%, Alberta 5%, pickup in Mississauga by an Alberta buyer 13%, Buffalo pickup by an Ontario buyer 13%, Buffalo by a US buyer 0% in USD with ACH, US delivery paid in USD.
+- **Tax-exempt account:** sign-in link by email, admin approval, no tax when signed in, tax charged when the same email is typed as a guest.
+- **Quotes:** deposit quote → 10% deposit → balance invoice → paid in full; reminder on day 35; flag on day 120 and forfeit; net-terms quote → invoice → marked paid by cheque (counted once); re-accepting closes the earlier payment page.
+- **Over $10k, duplicate webhooks, admin invite email.** Every webhook delivery succeeded, and nothing needed manual review.
+
+**Only real Stripe can show** (the phase 3 test-mode run, about half a day):
+- **Stripe's own pages:** the real Checkout page, 3-D Secure, Apple Pay / Google Pay and Link.
+- **Stripe Tax with the real registrations:** the stand-in uses simple HST/GST/QST rates; PST in BC, SK and MB depends on registrations.
+- **Stripe's emails and PDFs:** receipts, invoice emails and the invoice PDF layout (company details from Stripe's business settings).
+- **Bank debit timing:** real pre-authorized debit mandates and ACH verification, which take days to clear.
+- **"Mark paid (offline)":** confirm that Stripe reports `amount_paid` on an invoice paid out of band the way the stand-in does (the order's "paid" figure relies on it).
+- **The live webhook:** that `https://candron.com/api/stripe/webhook` is reachable from Stripe and the secret matches.
+- **Real inboxes:** delivery from the Google Workspace mailbox to Gmail, Outlook and company domains (spam folders).
 
 ## 3. Bugs found and fixed in this audit
 
@@ -148,23 +161,17 @@ Environment variables:
 - [ ] **Backups:** confirm Hostinger's daily database backups, and export the database manually right before cutover.
 - [ ] **Redeploy:** this runs the database migrations automatically. Then check Admin → Shop settings: Stripe should show "configured (test)".
 
-### Phase 3: Stripe test-mode run (about 1 day)
-- [ ] Run every scenario in [stripe-test-plan.md](stripe-test-plan.md) with test cards and test bank accounts, including:
-  - a 3-D Secure card;
-  - a declined card;
-  - bank debit success and failure;
-  - USD to New York;
-  - pickup at Buffalo with an Ontario billing address;
-  - over $10k;
-  - a freight invoice;
-  - a deposit quote with its balance invoice;
-  - a refund;
-  - a tax-exempt signed-in buyer;
-  - an exempt buyer's email typed as a guest (must be taxed).
-- [ ] Check every email in real inboxes: buyer, sales@ and accounting@. Include the "Action needed" alerts.
-- [ ] Walk through checkout on a phone: cart, checkout, Stripe, then the order page.
-- [ ] In Stripe, check the invoice PDFs: company details, GST/HST number, PO and terms.
-- [ ] Re-run `tests/shop-e2e.mjs` locally after any code change (see section 6).
+### Phase 3: Stripe test-mode run (about half a day, once the keys arrive)
+Every journey already passes against the stand-in, so this run checks only what real Stripe adds (the "Only real Stripe can show" list in section 2). Use test keys on the live site, or locally with the Stripe CLI forwarding webhooks.
+- [ ] A card order in Ontario with a 3-D Secure card (`4000 0025 0000 3155`), then a declined card (`4000 0000 0000 0002`).
+- [ ] Stripe Tax: one delivery each to ON, QC, AB and BC; compare the tax with the registrations entered in Stripe.
+- [ ] One freight invoice and one deposit quote with its balance invoice, paid from Stripe's own emails; open the PDFs (company details, GST/HST number, PO, terms).
+- [ ] One "Mark paid (offline)" on a net-terms invoice: the order's paid amount equals its total.
+- [ ] Bank debit with Stripe's test bank numbers (success and failure), plus one USD order to New York with ACH.
+- [ ] One refund from admin.
+- [ ] Emails in real inboxes: buyer, sales@ and accounting@ (check spam folders).
+- [ ] Stripe → Webhooks: every delivery returned 200.
+- [ ] Re-run both test scripts locally after any code change (section 6).
 
 ### Phase 4: content and legal
 - [ ] Terms of Sale, Returns & Cancellation and Warranty pages from the client's document. Link them from checkout and the footer.
@@ -197,23 +204,37 @@ Environment variables:
 
 ## 6. Running the automated checks
 
-The script creates no data outside a database whose name ends in `_e2e`, and refuses to run otherwise.
+Two scripts, both against a scratch database whose name ends in `_e2e` (they refuse to run on anything else):
+- [`tests/shop-e2e.mjs`](../tests/shop-e2e.mjs): 45 checks on pricing, rules, access control, webhooks and abuse limits.
+- [`tests/shop-e2e-stripe.mjs`](../tests/shop-e2e-stripe.mjs): 56 checks on full payment journeys, through [`tests/fake-services.mjs`](../tests/fake-services.mjs) (a Stripe stand-in on port 12111 plus a mail catcher on port 2525).
+
+The app only talks to the stand-in when `STRIPE_MOCK_URL` is set, the key is an `sk_test_` key and it isn't a production build, so it can never redirect real payments.
+
+**1. Scratch database (once):**
 
 ```powershell
 mysql -h 127.0.0.1 -u root -e "CREATE DATABASE candron_e2e"
 $env:DB_NAME='candron_e2e'; $env:ADMIN_EMAIL='owner@example.test'; $env:ADMIN_PASSWORD='E2e-Owner-Pass-0123456789'; npm run db:init; npm run catalog:seed
 ```
 
-Start the test server, keeping your own `next dev` free:
+**2. Stripe stand-in and mail catcher** (terminal 1):
 
 ```powershell
-$env:DB_NAME='candron_e2e'; $env:ADMIN_EMAIL='owner@example.test'; $env:ADMIN_PASSWORD='E2e-Owner-Pass-0123456789'; $env:STRIPE_SECRET_KEY='sk_test_placeholder'; $env:STRIPE_WEBHOOK_SECRET='whsec_local_e2e_test_secret'; $env:CRON_SECRET='local-e2e-cron-secret-0123456789'; $env:NEXT_DIST_DIR='.next-e2e'; npx next dev -p 3100
+node tests/fake-services.mjs
 ```
 
-In a second terminal:
+**3. The site on port 3100** (terminal 2, keeping your own `next dev` free):
 
 ```powershell
-$env:E2E_ADMIN_PASSWORD='E2e-Owner-Pass-0123456789'; node tests/shop-e2e.mjs
+$env:DB_NAME='candron_e2e'; $env:ADMIN_EMAIL='owner@example.test'; $env:ADMIN_PASSWORD='E2e-Owner-Pass-0123456789'; $env:STRIPE_SECRET_KEY='sk_test_placeholder'; $env:STRIPE_WEBHOOK_SECRET='whsec_local_e2e_test_secret'; $env:STRIPE_MOCK_URL='http://localhost:12111'; $env:SMTP_HOST='127.0.0.1'; $env:SMTP_PORT='2525'; $env:SMTP_USER='shop@example.test'; $env:SMTP_PASSWORD='x'; $env:CRON_SECRET='local-e2e-cron-secret-0123456789'; $env:SITE_URL='http://localhost:3100'; $env:NEXT_DIST_DIR='.next-e2e'; npx next dev -p 3100
 ```
+
+**4. Run the checks** (terminal 3):
+
+```powershell
+$env:E2E_ADMIN_PASSWORD='E2e-Owner-Pass-0123456789'; node tests/shop-e2e.mjs; node tests/shop-e2e-stripe.mjs
+```
+
+**Clicking through by hand:** open `http://localhost:3100/inventory`, buy a listing that's set to "Buy online", and pay on the stand-in's page. The dashboard at `http://localhost:12111/` shows every payment page, invoice, webhook and email. From there you can expire a page, clear or fail a bank debit, resend a webhook, and read each email as the buyer or team would see it.
 
 `next dev` may add `.next-e2e` paths to `tsconfig.json`. Revert that with `git checkout tsconfig.json`.

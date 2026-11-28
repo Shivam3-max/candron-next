@@ -44,3 +44,6 @@ next-env.d.ts
 
 #references
 /references
+
+# Test servers (docs/production-readiness.md section 6)
+/.next-e2e/

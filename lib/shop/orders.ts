@@ -1119,6 +1119,7 @@ export async function refundOrder(orderId: number, admin: string, amount: number
   const pi = await stripe().paymentIntents.retrieve(order.stripe_payment_intent, { expand: ['latest_charge'] })
   const charge = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null
   const remaining = fromCents((charge?.amount ?? pi.amount_received ?? 0) - (charge?.amount_refunded ?? 0))
+  if (!(remaining > 0)) throw new ShopError('The checkout payment is already fully refunded. Refund invoice payments (freight, balance) from the invoice in the Stripe dashboard.')
   const value = amount === null ? remaining : round2(amount)
   if (!(value > 0) || value > remaining) throw new ShopError(`Refund must be between 0.01 and ${remaining.toFixed(2)} (the checkout payment still refundable).`)
   const refund = await stripe().refunds.create(

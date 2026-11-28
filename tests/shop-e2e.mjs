@@ -5,7 +5,7 @@
 //   CRON_SECRET=local-e2e-cron-secret-0123456789 ADMIN_EMAIL=owner@example.test NEXT_DIST_DIR=.next-e2e npx next dev -p 3100
 //   E2E_ADMIN_PASSWORD=... node tests/shop-e2e.mjs
 //
-// Stripe API calls fail with the placeholder key, so card checkout is covered up to "payment page
+// Stripe calls fail with the placeholder key (or, with the stand-in, for the stripe-down@ email), so card checkout is covered up to "payment page
 // could not open"; Stripe's side is simulated with signed webhook events. Real Stripe is the
 // test-mode run in docs/stripe-test-plan.md.
 import Stripe from 'stripe'
@@ -92,7 +92,7 @@ const avail = async id => Number((await one('SELECT stock_quantity - (SELECT COA
 // ── 3. Card checkout when Stripe can't be reached (placeholder key) ───────
 {
   const before = await avail(2)
-  const r = await call('/api/shop/checkout', { body: { ...buyer(), items: [{ id: 2, quantity: 1 }] } })
+  const r = await call('/api/shop/checkout', { body: { ...buyer({ email: 'stripe-down@example.test' }), items: [{ id: 2, quantity: 1 }] } })
   const o = await one('SELECT id, status FROM orders ORDER BY id DESC LIMIT 1')
   check('3a Stripe failure: buyer gets a clear error', r.status === 400 && /payment page/.test(r.json?.error ?? ''), r.json?.error)
   check('3b Stripe failure: order cancelled and stock released', o?.status === 'cancelled' && (await avail(2)) === before, `status ${o?.status}, available ${await avail(2)}`)
