@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { HeroArt } from '@/components/LineArt'
 import { trackLead } from '@/lib/analytics'
+import { DATA_SHEETS } from '@/lib/datasheets'
 
 export default function ContactPage() {
   const [form, setForm] = useState({name:'',company:'',email:'',phone:'',message:''})
@@ -77,6 +78,12 @@ export default function ContactPage() {
           <div className="label label-white">Talk to Our Team</div>
           <h1>Let&rsquo;s Build Reliable<br/><em>Power Infrastructure Together</em></h1>
           <p className="lead mt-4">Ready to discuss your project? Our team works directly with contractors, consultants, utilities, and project owners to review specifications, provide technical guidance, and identify the right power distribution solution.</p>
+          <div className="dt-hero-cta">
+            <a href="#quote-form" className="btn btn-primary">Request a Quote</a>
+            <Link href={DATA_SHEETS.length === 1 ? DATA_SHEETS[0].href : '#configure'} className="btn btn-outline">
+              {DATA_SHEETS.length === 1 ? DATA_SHEETS[0].label : 'Configure your product online'} →
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -85,7 +92,7 @@ export default function ContactPage() {
           <div className="contact-layout">
 
             {/* FORM */}
-            <div className="contact-form-wrap rv-l">
+            <div className="contact-form-wrap rv-l" id="quote-form">
               <div className="label">Request a Quote</div>
               <h2 className="mb-8">Tell Us About Your Project</h2>
 
@@ -181,6 +188,14 @@ export default function ContactPage() {
 
             {/* SIDEBAR */}
             <div className="contact-info rv-r">
+              <div className="ds-cta-card" id="configure">
+                <span className="ds-cta-kicker">Know your specs?</span>
+                <h3>Configure your product online</h3>
+                <p>Fill in our technical data sheet: ratings, vector group, accessories and testing. Print it, or send it straight to our engineers for a quotation.</p>
+                {DATA_SHEETS.map(d => (
+                  <Link key={d.href} href={d.href} className="btn btn-primary">{d.short} data sheet →</Link>
+                ))}
+              </div>
               <div className="contact-card">
                 <div className="contact-card-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>

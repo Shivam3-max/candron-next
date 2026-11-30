@@ -77,6 +77,8 @@ export async function POST(req: Request) {
     const quantity = Number(formData.get('quantity') ?? 1)
     const productName = String(formData.get('product_name') ?? '').trim()
     const requestNotes = String(formData.get('notes') ?? '').trim()
+    // Completed customer data sheet (configure-your-product pages), as plain text
+    const details = String(formData.get('details') ?? '').trim()
     const attachments = formData.getAll('attachments').filter((item): item is File => item instanceof File && item.size > 0)
 
     // Validate required fields
@@ -91,7 +93,7 @@ export async function POST(req: Request) {
 
     // Validate field lengths
     if (name.length > 200 || message.length > 5000 || (company && company.length > 200) ||
-        (phone && phone.length > 50)) {
+        (phone && phone.length > 50) || details.length > 20000) {
       return NextResponse.json({ error: 'One or more fields exceed the maximum length.' }, { status: 400 })
     }
 
@@ -139,6 +141,7 @@ export async function POST(req: Request) {
       email: escapeHtml(email),
       phone: phone ? escapeHtml(phone) : '',
       message: escapeHtml(message),
+      details: details ? escapeHtml(details) : '',
     }
 
     const html = `
@@ -159,6 +162,10 @@ export async function POST(req: Request) {
             <p style="font-size:12px;color:#6b7a99;margin:0 0 8px;letter-spacing:.1em;text-transform:uppercase">Message</p>
             <div style="background:#f4f6fa;border-radius:6px;padding:16px 20px;font-size:14px;line-height:1.7;color:#05091F;white-space:pre-wrap">${s.message}</div>
           </div>
+          ${s.details ? `<div style="margin-top:24px">
+            <p style="font-size:12px;color:#6b7a99;margin:0 0 8px;letter-spacing:.1em;text-transform:uppercase">Data sheet</p>
+            <div style="background:#f4f6fa;border-radius:6px;padding:16px 20px;font-family:Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:#05091F;white-space:pre-wrap">${s.details}</div>
+          </div>` : ''}
           ${emailAttachments.length ? `<div style="margin-top:16px;font-size:12px;color:#6b7a99">Attachments: ${emailAttachments.map(file => escapeHtml(file.filename)).join(', ')}</div>` : ''}
           <div style="margin-top:24px;padding-top:16px;border-top:1px solid #f0f2f8">
             <a href="mailto:${s.email}" style="display:inline-block;background:#0047FF;color:#fff;text-decoration:none;padding:10px 24px;border-radius:6px;font-size:13px;font-weight:700">Reply to ${s.name}</a>
@@ -171,14 +178,16 @@ export async function POST(req: Request) {
       await sendMail({
         to: teamAddress(),
         replyTo: { name, address: email },
-        subject: `New Inquiry from ${name}${company ? ` — ${company}` : ''}`,
+        subject: `${details ? 'Data Sheet' : 'New Inquiry'} from ${name}${company ? ` — ${company}` : ''}`,
         html,
         text: `New inquiry from ${name}${company ? ` (${company})` : ''}
 Email: ${email}${phone ? `
 Phone: ${phone}` : ''}
 Submitted: ${submittedAt}
 
-${message}`,
+${message}${details ? `
+
+${details}` : ''}`,
         attachments: emailAttachments,
       })
     } catch (err) {

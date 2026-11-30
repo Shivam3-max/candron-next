@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import type { RowDataPacket } from 'mysql2/promise'
 import { CATEGORIES, getAllPosts, postsIn } from '@/lib/blog'
+import { DATA_SHEETS } from '@/lib/datasheets'
 import { getDb, isDatabaseConfigured } from '@/lib/db'
 import { DRY } from '@/lib/dry-type'
 import { LIQUID } from '@/lib/ranges/liquid'
@@ -51,6 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...rangeUrls(LIQUID),
     ...rangeUrls(DRY),
     '/products/transformers/dry-type/guide',
+    ...DATA_SHEETS.map(d => d.href),
     ...rangeUrls(DIST),
     ...rangeUrls(LOADBANKS),
     '/inventory',

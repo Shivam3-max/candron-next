@@ -1,0 +1,112 @@
+/* ── customer data sheets (configure-your-product), components/datasheet/* ── */
+.ds-wrap { max-width: 1000px; margin: 0 auto; }
+.ds-bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1.25rem; }
+.ds-bar-code { margin-right: auto; font-family: var(--fm); font-size: .95rem; color: var(--gray); }
+.ds-bar-code b { color: var(--blue); font-size: 1.05rem; }
+.ds-bar .btn { padding: .65rem 1.1rem; font-size: .8rem; }
+
+.ds-sheet { background: #fff; border: 1px solid #E8ECF5; border-radius: 16px; padding: 2.5rem 3rem; color: var(--navy); }
+.ds-head { display: flex; justify-content: space-between; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; padding-bottom: 1.25rem; border-bottom: 1px solid #DCE3F0; }
+.ds-logo { height: 48px; width: auto; }
+.ds-contact { text-align: right; font-family: var(--fm); font-size: .85rem; color: var(--gray); line-height: 1.7; }
+.ds-contact a { color: var(--blue); font-weight: 600; text-decoration: none; }
+.ds-title { text-align: center; margin: 1.8rem 0 .4rem; color: var(--blue); font-family: var(--fd); font-weight: 800; letter-spacing: .16em; font-size: 1.05rem; }
+.ds-subtitle { margin: 0 0 .2rem; font-size: 1rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.ds-kind { margin: .6rem 0 1.2rem; font-family: var(--fm); font-weight: 600; font-size: .8rem; letter-spacing: .1em; }
+.ds-sheet h2 { color: var(--blue); font-family: var(--fd); font-weight: 700; font-size: 1.35rem; margin: 2.2rem 0 .75rem; }
+.ds-sheet h3 { font-family: var(--fd); font-size: 1.02rem; font-weight: 700; margin: 1.4rem 0 .5rem; color: var(--navy); }
+.ds-hint { color: var(--gray); font-size: .92rem; margin: 0 0 .7rem; line-height: 1.55; }
+
+.ds-tw { overflow-x: auto; }
+.ds-table { width: 100%; border-collapse: collapse; border: 1px solid #DCE3F0; }
+.ds-table th { background: var(--blue); color: #fff; text-align: left; font-family: var(--fm); font-weight: 600; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; padding: .6rem .8rem; }
+.ds-table td { border: 1px solid #DCE3F0; padding: .4rem .65rem; vertical-align: middle; font-size: .92rem; }
+.ds-l { background: #EEF3FF; font-weight: 600; width: 36%; }
+.ds-u { width: 14%; color: var(--gray); font-family: var(--fm); font-size: .8rem !important; }
+.ds-ctl { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.ds-sheet select, .ds-sheet input, .ds-sheet textarea {
+  font: inherit; font-size: .92rem; color: var(--navy); background: #fff; border: 1px solid #C9D2E5; border-radius: 7px;
+  padding: .4rem .55rem; min-height: 34px; max-width: 100%;
+}
+.ds-sheet select { min-width: 220px; flex: 1 1 220px; }
+.ds-sheet input { flex: 1 1 160px; min-width: 120px; }
+.ds-sheet select:focus, .ds-sheet input:focus, .ds-sheet textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.ds-sheet select:disabled { color: var(--gray); background: #F4F6FA; }
+.ds-sheet .ds-rev { flex: none; width: 90px; min-width: 60px; }
+.ds-other { flex: 1 1 200px !important; }
+.ds-fixed { font-weight: 700; padding: .35rem 0; }
+.ds-notes { width: 100%; min-height: 140px; resize: vertical; }
+
+.ds-diagram { margin-top: 1rem; border: 1px solid #DCE3F0; border-radius: 12px; padding: 1rem .8rem .5rem; }
+.ds-diagram svg { display: block; width: 100%; height: auto; max-width: 720px; margin: 0 auto; }
+.ds-code { display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap; padding: 0 .5rem .6rem; border-bottom: 1px solid #DCE3F0; }
+.ds-code-big { font-family: var(--fd); font-weight: 800; font-size: 3.2rem; line-height: 1; color: var(--blue); }
+.ds-code-what { color: var(--gray); font-size: .92rem; }
+.ds-empty { padding: 2.5rem .8rem; text-align: center; color: var(--gray); }
+.ds-w { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ds-term { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.ds-dot { fill: var(--blue); }
+.ds-tl { font: 600 14px var(--fb), Arial, sans-serif; fill: var(--navy); }
+.ds-sm { font: 12px var(--fb), Arial, sans-serif; fill: var(--gray); }
+.ds-cap { font: 500 13px var(--fb), Arial, sans-serif; fill: var(--gray); }
+.ds-ref { fill: none; stroke: var(--gray); stroke-width: 1; stroke-dasharray: 4 4; }
+
+.ds-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.ds-sign h4 { margin: 0 0 .4rem; color: var(--blue); font-family: var(--fm); font-size: .8rem; letter-spacing: .06em; }
+.ds-line { display: flex; gap: .5rem; align-items: center; border-bottom: 1px solid var(--navy); padding: .75rem .25rem .4rem; font-size: .9rem; color: var(--gray); }
+.ds-line span { color: var(--navy); }
+.ds-sheet .ds-line input { border: 0; background: transparent; padding: 0 .25rem; min-height: 24px; }
+.ds-foot { margin-top: 2.5rem; padding-top: .9rem; border-top: 1px solid #DCE3F0; display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
+  font-family: var(--fm); font-size: .7rem; letter-spacing: .22em; color: var(--blue); font-weight: 600; }
+.ds-foot span:last-child { color: var(--gray); letter-spacing: .16em; font-weight: 400; }
+
+.ds-send { margin-top: 1.5rem; background: #fff; border: 1px solid #E8ECF5; border-radius: 16px; padding: 2rem 2.4rem; scroll-margin-top: 140px; }
+.ds-send-h { margin: .3rem 0 .6rem; }
+.ds-hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+.ds-error { padding: .9rem 1.1rem; background: rgba(220, 38, 38, .07); border: 1px solid rgba(220, 38, 38, .25); border-radius: 8px; color: #dc2626; line-height: 1.5; }
+.ds-sent h3 { margin: 0 0 .6rem; }
+.ds-sent p { margin: 0; color: var(--gray); line-height: 1.7; }
+.ds-sent a { color: var(--blue); font-weight: 700; }
+
+.ds-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: .65rem 1rem; border-radius: 8px; font-size: .92rem; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60; }
+.ds-toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ds-toast { transition: none; } }
+
+/* "Configure online" cards: contact page and range pages */
+.ds-cta-card { display: grid; gap: .6rem; padding: 1.4rem 1.5rem; border-radius: 14px; background: var(--navy); color: #fff; margin-bottom: 1rem; }
+.ds-cta-card .ds-cta-kicker { font-family: var(--fm); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #7EA2FF; }
+.ds-cta-card h3 { margin: 0; color: #fff; font-size: 1.15rem; }
+.ds-cta-card p { margin: 0; color: rgba(255, 255, 255, .72); line-height: 1.55; font-size: .95rem; }
+.ds-cta-card .btn { justify-content: center; margin-top: .3rem; }
+
+@media (max-width: 700px) {
+  .ds-sheet { padding: 1.4rem 1rem; border-radius: 12px; }
+  .ds-send { padding: 1.4rem 1rem; }
+  .ds-sign { grid-template-columns: 1fr; }
+  .ds-contact { text-align: left; }
+  .ds-bar .btn { flex: 1 1 auto; justify-content: center; }
+  .ds-sheet select { min-width: 0; }
+  .ds-code-big { font-size: 2.4rem; }
+  /* stack each row: label, then the control, then the unit */
+  .ds-table thead { display: none; }
+  .ds-table, .ds-table tbody, .ds-table tr, .ds-table td { display: block; width: 100%; }
+  .ds-table tr { border-bottom: 1px solid #DCE3F0; }
+  .ds-table td { border: 0; }
+  .ds-l { width: 100%; padding-bottom: .3rem !important; }
+  .ds-u:empty { display: none !important; }
+  .ds-u { width: 100%; padding-top: 0 !important; }
+}
+
+@media print {
+  .site-hdr, .hdr-mobile-tagline, footer, .cta-band, .page-hero, .back-to-top, .ds-bar, .ds-send, .ds-toast, .ds-no-print { display: none !important; }
+  body { background: #fff !important; }
+  .section { padding: 0 !important; background: #fff !important; }
+  .ds-sheet { border: 0; border-radius: 0; padding: 0; }
+  .ds-sheet select, .ds-sheet input, .ds-sheet textarea { border: 0; appearance: none; -webkit-appearance: none; padding: 1px 0; min-height: 0; background: transparent; }
+  .ds-sheet select:invalid { color: transparent; }
+  .ds-notes { min-height: 60px; }
+  .ds-table th, .ds-l { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ds-sheet h2 { break-after: avoid; }
+  .ds-table tr, .ds-diagram, .ds-sign { break-inside: avoid; }
+  @page { margin: 14mm; }
+}
