@@ -7,6 +7,7 @@ import JsonLd from '@/components/JsonLd'
 import RelatedArticles from '@/components/blog/RelatedArticles'
 import { familyOf, productHref, resolve, type RangeDef, type RangeProduct } from '@/lib/ranges/core'
 import { breadcrumbLd, faqLd, pageMeta, productLd } from '@/lib/seo'
+import { sheetForRange } from '@/lib/datasheets'
 
 export function productMetadata(r: RangeDef, p: RangeProduct) {
   return pageMeta({ title: p.meta.title, description: p.meta.description, path: productHref(r, p) })
@@ -46,6 +47,7 @@ export default function ProductPage({ r, p }: { r: RangeDef; p: RangeProduct }) 
   const fam = familyOf(r, p.family)
   const related = p.related.map(k => resolve(r, k, p.family)).filter((x): x is RangeProduct => !!x)
   const href = productHref(r, p)
+  const sheet = sheetForRange(r.id)
   const crumbs = [...r.hub.crumbs.map(c => ({ name: c.label, href: c.href })), { name: r.name, href: r.hubHref }, { name: fam.short, href: fam.href }, { name: p.name, href }]
   return (
     <>
@@ -79,6 +81,7 @@ export default function ProductPage({ r, p }: { r: RangeDef; p: RangeProduct }) 
         relatedTitle="Often Compared With"
         faqs={p.faqs}
         quoteItems={p.quoteItems}
+        configure={sheet && { href: sheet.href, label: sheet.label }}
       />
       <RelatedArticles path={href} title="Related guides" />
       <RangeNav r={r} current={href} />

@@ -8,6 +8,7 @@ import RelatedArticles from '@/components/blog/RelatedArticles'
 import { productHref, productsIn, type RangeDef } from '@/lib/ranges/core'
 import { SITE, breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
 import { PHONE } from '@/lib/inventory'
+import { sheetForRange } from '@/lib/datasheets'
 
 export function hubMetadata(r: RangeDef) {
   return pageMeta({ title: r.hub.meta.title, description: r.hub.meta.description, path: r.hubHref })
@@ -18,6 +19,7 @@ const NUMBER = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
 /** Range landing page: what it is, a need-based finder, every family and product, a comparison, basics and FAQ. */
 export default function HubPage({ r }: { r: RangeDef }) {
   const h = r.hub
+  const sheet = sheetForRange(r.id)
   const finderItems = r.products.map(p => ({ href: productHref(r, p), short: p.short, range: p.range, does: p.does, needs: p.needs, family: p.family }))
   return (
     <>
@@ -41,6 +43,7 @@ export default function HubPage({ r }: { r: RangeDef }) {
           <div className="dt-hero-cta">
             <a href="#finder" className="btn btn-primary">Help me choose</a>
             <a href="#range" className="btn btn-outline">Browse the range</a>
+            {sheet && <Link href={sheet.href} className="btn btn-outline">{sheet.label} →</Link>}
           </div>
         </div>
       </div>

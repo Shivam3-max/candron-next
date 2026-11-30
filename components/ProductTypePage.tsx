@@ -60,6 +60,8 @@ export interface ProductTypePageProps {
   afterOverview?: ReactNode
   /** Title over the related-types grid; defaults to "Explore {categoryName}". */
   relatedTitle?: string
+  /** Online data sheet for this product category, shown in the hero and the quote section */
+  configure?: { href: string; label: string }
 }
 
 export default function ProductTypePage({
@@ -70,7 +72,7 @@ export default function ProductTypePage({
   features, upgrades, specRows,
   standards, applications, relatedTypes, faqs, quoteItems,
   projectSpotlight,
-  heroArt, overviewAside, afterOverview, relatedTitle,
+  heroArt, overviewAside, afterOverview, relatedTitle, configure,
 }: ProductTypePageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [showTabNav, setShowTabNav] = useState(false)
@@ -138,6 +140,12 @@ export default function ProductTypePage({
               <span key={b} className="py-[.38rem] px-[.9rem] bg-white/[.12] border border-white/25 rounded-full text-[.9375rem] font-bold text-white font-mono tracking-[.04em]">{b}</span>
             ))}
           </div>
+          {configure && (
+            <div className="dt-hero-cta">
+              <Link href={configure.href} className="btn btn-primary">{configure.label} →</Link>
+              <Link href={`/contact?product=${encodeURIComponent(typeName)}`} className="btn btn-outline">Request a Quote</Link>
+            </div>
+          )}
         </div>
       </div>
 
@@ -458,6 +466,11 @@ export default function ProductTypePage({
               <Link href={`/contact?product=${encodeURIComponent(typeName)}`} className="btn btn-primary inline-flex w-full justify-center mb-[.85rem]">
                 Request a Quote →
               </Link>
+              {configure && (
+                <Link href={configure.href} className="btn btn-outline inline-flex w-full justify-center mb-[.85rem]">
+                  Fill in the data sheet →
+                </Link>
+              )}
               <a href={PHONE.href} className="flex items-center justify-center gap-2 font-mono text-[1rem] text-white/[.45] no-underline">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.17 12 19.79 19.79 0 011.12 3.54 2 2 0 013.09 1.36h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" /></svg>
                 Or call {PHONE.label}

@@ -8,6 +8,7 @@ import JsonLd from '@/components/JsonLd'
 import RelatedArticles from '@/components/blog/RelatedArticles'
 import { productHref, productsIn, type RangeDef, type RangeFamily } from '@/lib/ranges/core'
 import { SITE, breadcrumbLd, pageMeta } from '@/lib/seo'
+import { sheetForRange } from '@/lib/datasheets'
 
 export function familyMetadata(f: RangeFamily) {
   return pageMeta({ title: f.meta.title, description: f.meta.description, path: f.href })
@@ -15,6 +16,7 @@ export function familyMetadata(f: RangeFamily) {
 
 export default function FamilyPage({ r, f }: { r: RangeDef; f: RangeFamily }) {
   const items = productsIn(r, f.id)
+  const sheet = sheetForRange(r.id)
   const others = r.families.filter(o => o.id !== f.id)
   const [c1, c2] = r.cardCols.map(k => r.compareCols.find(c => c.key === k)!)
   return (
@@ -41,6 +43,7 @@ export default function FamilyPage({ r, f }: { r: RangeDef; f: RangeFamily }) {
           <div className="dt-hero-cta">
             <a href="#products" className="btn btn-primary">See all {items.length} products</a>
             <Link href={`${r.hubHref}#finder`} className="btn btn-outline">Help me choose</Link>
+            {sheet && <Link href={sheet.href} className="btn btn-outline">{sheet.label} →</Link>}
           </div>
         </div>
       </div>
