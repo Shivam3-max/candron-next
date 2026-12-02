@@ -8,6 +8,7 @@ import ProcessSection from "@/components/ProcessSection";
 import IndustryCarousel from "@/components/IndustryCarousel";
 import ProjectHighlights from "@/components/ProjectHighlights";
 import FeaturedProducts from "@/components/FeaturedProducts";
+import QuickConfigurator from "@/components/configurator/QuickConfigurator";
 
 export const metadata = {
   title: { absolute: 'Canadian-Made Transformers & Switchgear Provider | CANDRON' },
@@ -57,6 +58,9 @@ export default function HomePage() {
                   sizes="(max-width:768px) 94vw, 58vw"
                   className="w-full h-full object-contain object-[center_bottom]"
                 />
+              </div>
+              <div className="home-hero-qc">
+                <QuickConfigurator />
               </div>
             </div>
           </div>

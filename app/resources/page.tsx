@@ -10,6 +10,13 @@ export const metadata = { alternates: { canonical: '/resources' },
 
 const toolkit = [
   {
+    href: '/configurator',
+    title: 'Product Configurator',
+    desc: 'Specify a transformer, switchgear, load bank or e-house step by step, with live checks and a printable spec sheet.',
+    kind: 'Interactive tool',
+    tags: ['Live spec', 'Compatibility checks', 'Quote request'],
+  },
+  {
     href: '/resources/lead-time-planner',
     title: 'Long-Lead Equipment Planner',
     desc: 'Work back from your energization date to an order-by date for every piece of long-lead gear.',

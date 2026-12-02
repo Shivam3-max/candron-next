@@ -57,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...rangeUrls(LOADBANKS),
     '/inventory',
     '/resources',
+    '/configurator',
     '/terms-and-conditions',
     '/warranty',
     '/blog',

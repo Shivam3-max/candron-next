@@ -6,7 +6,7 @@ export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G
 // Only production builds report, so local development doesn't pollute the data.
 export const analyticsEnabled = process.env.NODE_ENV === 'production'
 
-type LeadForm = 'contact' | 'inventory_quote' | 'oil_readout' | 'datasheet'
+type LeadForm = 'contact' | 'inventory_quote' | 'oil_readout' | 'datasheet' | 'configurator'
 
 function track(name: string, params: Record<string, string>) {
   // GA isn't loaded in development; sendGAEvent would only log a warning

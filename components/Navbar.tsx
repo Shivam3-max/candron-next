@@ -287,6 +287,7 @@ export default function Navbar() {
           <div className="nav-mega-footer">
             <Link href="/products" className="nav-mega-all" onClick={closeMenus}>VIEW ALL PRODUCTS →</Link>
             <Link href="/inventory" className="nav-mega-all nav-mega-stock" onClick={closeMenus}>IN-STOCK INVENTORY →</Link>
+            <Link href="/configurator" className="nav-mega-all" onClick={closeMenus}>CONFIGURE A PRODUCT →</Link>
           </div>
         </div>
         <div className="nav-mega-preview">
