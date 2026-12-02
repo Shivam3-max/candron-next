@@ -61,8 +61,8 @@ export default function HpKvaCalculatorPage() {
       <div className="page-hero" style={{ minHeight: 'auto', paddingBottom: '4rem' }}>
         <div className="page-hero-bg" style={{ background: 'linear-gradient(135deg,#05091F 0%,#060d35 60%,#040818 100%)' }}>
           <div className="absolute inset-0 opacity-[.06]" style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent,transparent 39px,#0047FF 39px,#0047FF 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#0047FF 39px,#0047FF 40px)' }} />
-        <HeroArt kind="res-hpkva" />
         </div>
+      <HeroArt kind="res-hpkva" />
         <div className="container page-hero-content">
           <div className="breadcrumb">
             <Link href="/">Home</Link> / <Link href="/resources">Resources</Link> / <span>HP to kVA Calculator</span>

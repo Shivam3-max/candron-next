@@ -255,6 +255,10 @@
   display: none;
 }
 
+/* Guard: the layout below only reserves room for the drawing when the slot is a direct child of
+   .page-hero. Anywhere else (e.g. inside .page-hero-bg) it would float over the copy, so hide it. */
+:not(.page-hero) > .la-hero-slot { display: none !important; }
+
 @media (min-width: 1100px) {
   .page-hero:has(> .la-hero-slot) {
     min-height: max(640px, 100svh);
@@ -276,8 +280,10 @@
     max-height: 720px;
   }
 
+  /* !important: a page's own width on a hero child (e.g. an inline max-width on the lead) must not
+     push the copy under the drawing */
   .page-hero:has(> .la-hero-slot) .page-hero-content > * {
-    max-width: min(720px, calc(100vw - var(--la-slot-right) - var(--la-slot-w) - var(--la-copy-left) - 2.5rem));
+    max-width: min(720px, calc(100vw - var(--la-slot-right) - var(--la-slot-w) - var(--la-copy-left) - 2.5rem)) !important;
   }
 
   /* The copy container spans the full width; let clicks fall through its empty
