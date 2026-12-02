@@ -73,7 +73,7 @@
   .bp-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
   .bp-card { padding: 1.2rem; }
   .bp-card.is-featured { padding: 1.4rem; }
-  .bp-cats { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding: 0 1rem .3rem; scrollbar-width: none; }
+  .bp-cats { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) .3rem; scrollbar-width: none; }
   .bp-cats a, .bp-cats span { white-space: nowrap; }
   .bp-prose { font-size: 1.02rem; line-height: 1.72; }
   .bp-body-section { padding-top: 2rem; }

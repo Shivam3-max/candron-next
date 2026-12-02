@@ -7992,6 +7992,11 @@ img[src$="/ansi-logo.svg"] {
     grid-template-columns: minmax(0, 1fr) !important
   }
 
+  /* Stacked into one column: a sticky column would stay pinned and slide over the content below it */
+  .commission-process-sticky {
+    position: static !important
+  }
+
   .split>*,
   .split-2-3>*,
   .split-3-2>*,
@@ -8699,7 +8704,7 @@ img[src$="/ansi-logo.svg"] {
 
   .home-hero-proof {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0 -1.25rem;
+    margin: 0 calc(-1 * var(--gutter));
   }
 
   .home-hero-proof-item:nth-child(2) {
@@ -8803,10 +8808,10 @@ img[src$="/ansi-logo.svg"] {
   .home-hero-v2 .home-hero-built-for {
     flex-direction: row;
     align-items: center;
-    margin: 0 -1.25rem;
-    width: calc(100% + 2.5rem);
+    margin: 0 calc(-1 * var(--gutter));
+    width: calc(100% + 2 * var(--gutter));
     min-height: 72px;
-    padding: .9rem 1.25rem;
+    padding: .9rem var(--gutter);
     gap: .8rem;
   }
 

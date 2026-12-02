@@ -532,7 +532,6 @@ section.hero-home {
 @media (min-width: 1600px) {
   .container {
     max-width: 1580px;
-    padding-inline: 4rem;
   }
 
   .home-hero-v2 .hero-content,
@@ -552,7 +551,6 @@ section.hero-home {
 @media (min-width: 2200px) {
   .container {
     max-width: 1880px;
-    padding-inline: 5rem;
   }
 
   .home-hero-v2 .hero-content,
@@ -810,3 +808,16 @@ section.hero-home {
   .home-hero-v2 .hero-delivery-line { margin-bottom: .8rem; }
   .home-hero-v2 .lead { max-width: 660px; line-height: 1.6; margin-bottom: 1.25rem; }
 }
+
+/* ── Page gutter ────────────────────────────────────────────────
+   --gutter is the side padding of every .container, set only here (this file loads after
+   globals.css, whose older per-breakpoint .container paddings it replaces). Strips that bleed
+   to the screen edges use margin-inline: calc(-1 * var(--gutter)) with the same padding inside,
+   so they land exactly on the edge at every width instead of overshooting and being cut off. */
+:root { --gutter: 3rem; }
+@media (max-width: 1024px) { :root { --gutter: 2rem; } }
+@media (max-width: 640px) { :root { --gutter: 1rem; } }
+@media (max-width: 420px) { :root { --gutter: .9rem; } }
+@media (min-width: 1600px) { :root { --gutter: 4rem; } }
+@media (min-width: 2200px) { :root { --gutter: 5rem; } }
+.container { padding-inline: var(--gutter); }

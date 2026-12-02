@@ -348,5 +348,6 @@
   .fp-bar { padding: .8rem 1rem; flex-wrap: wrap; }
   .fp-dwg { display: none; }
   .fp-list button { min-width: 160px; }
-  .fp-list { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+  /* bleed the scroller to the screen edges (--gutter: site-refresh.css) */
+  .fp-list { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
 }

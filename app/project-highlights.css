@@ -447,7 +447,7 @@
   .ph-feature .ph-media { aspect-ratio: 16 / 10; }
   .ph-feature .ph-body h3 { font-size: 1.4rem; }
   .ph-feature .ph-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ph-filters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: .25rem; margin-inline: -1.25rem; padding-inline: 1.25rem; }
+  .ph-filters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: .25rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
   .ph-filters button { flex-shrink: 0; }
   .ph-dialog { width: 100vw; max-height: 100dvh; border-radius: 0; }
   .ph-dialog-inner { max-height: 100dvh; }
