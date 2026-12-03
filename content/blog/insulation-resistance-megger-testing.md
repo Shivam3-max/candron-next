@@ -13,17 +13,17 @@ cta: Book insulation resistance testing | /testing
 
 ## Choosing the test voltage
 
-The DC test voltage depends on the equipment's rated voltage. Typical values, following the tables used in NETA acceptance testing, are:
+The DC test voltage depends on the equipment's rated voltage. Typical values, from the insulation resistance table used in NETA acceptance and maintenance testing (Table 100.1, electrical apparatus and systems other than rotating machinery), are:
 
-| Equipment rated voltage | Typical DC test voltage | Typical minimum insulation resistance |
+| Nominal equipment rating | Minimum DC test voltage | Recommended minimum insulation resistance |
 |---|---|---|
-| Up to 250 V | 500 V | 25 MΩ |
-| 251–600 V | 1,000 V | 100 MΩ |
-| 601–5,000 V | 2,500 V | 1,000 MΩ |
-| 5,001–15,000 V | 2,500–5,000 V | 5,000 MΩ |
-| 15,001–35,000 V | 5,000–15,000 V | 25,000 MΩ |
+| 250 V | 500 V | 25 MΩ |
+| 600 V | 1,000 V | 100 MΩ |
+| 5,000 V | 2,500 V | 1,000 MΩ |
+| 15,000 V | 2,500 V | 5,000 MΩ |
+| 34,500 V and above | 5,000 V | 100,000 MΩ |
 
-These are typical minimums for switchgear and similar equipment. Always check the current edition of the applicable specification, and the manufacturer's values for motors, transformers and cables. **Trends matter more than a single number.** A reading that has dropped sharply since the last test deserves attention even if it is above the minimum.
+The table differs slightly between editions. Recent editions add intermediate ratings, such as 1,000, 2,500, 8,000 and 25,000 V, and some list a higher minimum at 5,000 V. Use the table in the NETA edition your project specification cites, and the manufacturer's values for motors, transformers and cables. **Trends matter more than a single number.** A reading that has dropped sharply since the last test deserves attention even if it is above the minimum.
 
 ## Temperature correction
 
