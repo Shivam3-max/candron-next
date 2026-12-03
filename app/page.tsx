@@ -59,10 +59,10 @@ export default function HomePage() {
                   className="w-full h-full object-contain object-[center_bottom]"
                 />
               </div>
-              <div className="home-hero-qc">
-                <QuickConfigurator />
-              </div>
             </div>
+          </div>
+          <div className="home-hero-dock">
+            <QuickConfigurator />
           </div>
           <div className="trust-logos home-hero-built-for">
             <span className="trust-lbl">Built for</span>
