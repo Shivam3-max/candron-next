@@ -127,7 +127,8 @@ export default function Configurator({ familyLinks }: Props) {
       body.append('email', contact.email)
       body.append('phone', contact.phone)
       body.append('website', contact.website)
-      body.append('message', `Configurator request: ${family.headline(values)}\nConfiguration ${configCode(family, values)}\nOpen it: ${shareUrl()}${values.notes ? `\n\nNotes:\n${values.notes}` : ''}`)
+      // The API caps message at 5,000 characters; the full notes also travel in "details", so trim here rather than fail
+      body.append('message', `Configurator request: ${family.headline(values)}\nConfiguration ${configCode(family, values)}\nOpen it: ${shareUrl()}${values.notes ? `\n\nNotes:\n${values.notes}` : ''}`.slice(0, 4900))
       body.append('details', plainText(family, values))
       files.forEach(f => body.append('attachments', f))
       const res = await fetch('/api/contact', { method: 'POST', body })

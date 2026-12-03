@@ -44,7 +44,7 @@ export default function QuickConfigurator() {
           </button>
         ))}
       </div>
-      <p className="qc-range">{family.name} <span>· {family.range}</span></p>
+      <p className="qc-range">{family.name} <span>{family.range}</span></p>
       <div className="qc-fields">
         {fields.map(f => (
           <label key={f.k} className="qc-field">
