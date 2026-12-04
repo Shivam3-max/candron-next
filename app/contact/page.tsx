@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { HeroArt } from '@/components/LineArt'
 import { trackLead } from '@/lib/analytics'
+import { revealOnMount } from '@/lib/reveal'
 import { DATA_SHEETS } from '@/lib/datasheets'
 
 export default function ContactPage() {
@@ -97,7 +98,7 @@ export default function ContactPage() {
               <h2 className="mb-8">Tell Us About Your Project</h2>
 
               {sent ? (
-                <div className="p-12 max-md:p-6 bg-white rounded-[16px] border border-[#E8ECF5] text-center">
+                <div ref={revealOnMount} className="p-12 max-md:p-6 bg-white rounded-[16px] border border-[#E8ECF5] text-center">
                   <div className="w-14 h-14 bg-blue/[.08] rounded-full flex items-center justify-center mx-auto mb-6">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047FF" strokeWidth="2"><path d="M20 6L9 17l-5-5"/></svg>
                   </div>

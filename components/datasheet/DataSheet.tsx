@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { trackLead } from '@/lib/analytics'
+import { revealOnMount } from '@/lib/reveal'
 import { SHEETS } from '@/lib/datasheets/sheets'
 import { isOther, optLabel, optValue, type Field, type SheetDef, type Values } from '@/lib/datasheets/types'
 import { clockOptions, defaultClock, vectorCode } from '@/lib/datasheets/vector'
@@ -249,7 +250,7 @@ export default function DataSheet({ sheetId, pageUrl }: { sheetId: string; pageU
 
       <div id="ds-send" className="ds-send">
         {sent ? (
-          <div className="ds-sent">
+          <div ref={revealOnMount} className="ds-sent">
             <h3>Thank you. Your data sheet is with our engineering team.</h3>
             <p>We will review it and come back to you with questions, a quotation or a lead time. Need it faster? Call <a href="tel:+16476162595">+1 (647) 616-2595</a>, 24/7.</p>
           </div>

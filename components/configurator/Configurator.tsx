@@ -7,6 +7,7 @@ import {
   plainText, stepsOf, summary, toQuery,
 } from '@/lib/configurator/engine'
 import { trackLead } from '@/lib/analytics'
+import { revealOnMount } from '@/lib/reveal'
 import { Diagram, FamilyGlyph } from './Diagram'
 
 const DRAFT_KEY = 'candron-configurator-v1'
@@ -497,7 +498,7 @@ function Review(p: ReviewProps) {
 
   if (p.sendState === 'sent') {
     return (
-      <div className="cf-step cf-anim cf-done">
+      <div ref={revealOnMount} className="cf-step cf-anim cf-done">
         <div className="cf-done-mark"><Check /></div>
         <h2 className="cf-h">Request sent</h2>
         <p className="cf-lead">An engineer will review <b>{p.code}</b> and reply from sales@candron.com, usually within one business day. A confirmation is on its way to {c.email}.</p>
