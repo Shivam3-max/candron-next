@@ -154,6 +154,13 @@
 @media (min-width: 1488px) { .ia > .ia-banner { margin-inline: auto; } }
 .ia-banner-test { background: #EEF3FF; color: #1F3A8A; }
 .ia-banner-live { background: #ECFDF3; color: #08783E; }
+.ia-banner-bad { background: #FEF3F2; color: #B42318; }
+.ia-tabs-4 { grid-template-columns: 1fr 1fr; }
+.ia-prewrap { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92rem; line-height: 1.55; color: #33415F; }
+pre.ia-prewrap { font-family: var(--fm); font-size: .82rem; }
+.ia-error-text { display: block; margin-top: .25rem; color: #B42318; }
+.ia-inline input[type="email"] { flex: 1; min-width: 0; }
+.ia-inline { flex-wrap: wrap; }
 .ia-narrow { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; display: grid; gap: 1rem; }
 .ia-narrow .ia-banner { margin: 0 0 1rem; }
 .ia-check { display: flex; align-items: center; gap: .5rem; font-size: .88rem; color: #33415F; cursor: pointer; }

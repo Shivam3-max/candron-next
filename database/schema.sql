@@ -347,3 +347,40 @@ CREATE TABLE IF NOT EXISTS customer_documents (
   KEY idx_customer_documents (customer_id),
   CONSTRAINT fk_customer_documents FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Every website form submission (contact, inventory quote, oil read-out, newsletter, data sheet).
+-- Stored before any email goes out, so an inquiry is never lost when email fails (Admin → Inquiries).
+CREATE TABLE IF NOT EXISTS inquiries (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  source VARCHAR(30) NOT NULL DEFAULT 'contact' COMMENT 'contact | inventory_quote | oil_readout | radar | datasheet',
+  name VARCHAR(200) NOT NULL,
+  company VARCHAR(200) NOT NULL DEFAULT '',
+  email VARCHAR(254) NOT NULL,
+  phone VARCHAR(50) NOT NULL DEFAULT '',
+  message TEXT NULL,
+  details MEDIUMTEXT NULL,
+  attachments VARCHAR(600) NOT NULL DEFAULT '' COMMENT 'file names only; the files travel in the email',
+  status VARCHAR(20) NOT NULL DEFAULT 'new' COMMENT 'new | handled | spam',
+  email_status VARCHAR(20) NOT NULL DEFAULT 'pending' COMMENT 'pending | sent | failed | not_configured | skipped',
+  email_error VARCHAR(500) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_inquiries_status (status, id),
+  KEY idx_inquiries_email_status (email_status, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Every email the site tries to send, with the SMTP result (Admin → Inquiries → Email delivery).
+CREATE TABLE IF NOT EXISTS mail_log (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  created_at DATETIME NOT NULL,
+  kind VARCHAR(40) NOT NULL DEFAULT '',
+  recipient VARCHAR(500) NOT NULL,
+  subject VARCHAR(255) NOT NULL DEFAULT '',
+  status VARCHAR(10) NOT NULL COMMENT 'sent | failed',
+  error VARCHAR(500) NOT NULL DEFAULT '',
+  response VARCHAR(255) NOT NULL DEFAULT '',
+  duration_ms INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_mail_log_created (created_at),
+  KEY idx_mail_log_status (status, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

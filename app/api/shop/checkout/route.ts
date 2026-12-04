@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   }
   try {
     const body = await req.json().catch(() => ({})) as Record<string, unknown>
-    if (body.website) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) // honeypot
+    if (body.leave_this_empty || body.website) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) // hidden anti-spam field
     const input = parseCheckoutInput(body)
     const customer = await getCurrentCustomer()
     if (customer && input.saveAddress) {

@@ -13,7 +13,7 @@ export default function AccountLogin() {
     setState('sending'); setError('')
     const r = await fetch('/api/account/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, next: params.get('next') ?? '/account', website: (e.currentTarget.elements.namedItem('website') as HTMLInputElement | null)?.value }),
+      body: JSON.stringify({ email, next: params.get('next') ?? '/account', leave_this_empty: (e.currentTarget.elements.namedItem('leave_this_empty') as HTMLInputElement | null)?.value }),
     })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setError(d.error || 'Could not send the link.'); setState('idle'); return }
@@ -36,7 +36,7 @@ export default function AccountLogin() {
       <div className="shop-grid shop-grid-one">
         <label><span>Email address</span><input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
       </div>
-      <input name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
+      <input name="leave_this_empty" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
       {error && <p className="shop-error" role="alert">{error}</p>}
       <button className="btn btn-primary shop-wide" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}</button>
     </form>

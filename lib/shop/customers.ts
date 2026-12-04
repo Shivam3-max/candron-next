@@ -61,7 +61,7 @@ export async function requestLoginLink(emailInput: string, origin: string, next 
         <p style="margin:0;font-size:12px;color:#6b7a99">If you didn’t ask for this, you can ignore this email; nobody can sign in without the link.</p>
       </div></div>`,
     text: `Sign in to your CANDRON account (link valid ${LINK_MINUTES} minutes, single use):\n${link}\n\nIf you didn't ask for this, ignore this email.`,
-  })
+  }, 'account:sign-in')
 }
 
 /** Exchanges a sign-in token for a session cookie. Returns the customer, or null if the link is invalid/expired/used. */
@@ -200,7 +200,7 @@ async function notifyAccountingOfCertificate(customerId: number, fileName: strin
       to, replyTo: c.email,
       subject: `Tax exemption certificate to review: ${c.company || c.name || c.email}`,
       text: `${c.name || c.email}${c.company ? ` (${c.company})` : ''} uploaded a tax exemption certificate (${fileName}).\n\nReview and approve or reject it: ${SITE}/admin/customers\n\nApproved customers aren't charged the exempt tax on new orders and invoices.`,
-    })
+    }, 'account:exemption-review')
   } catch (error) {
     console.warn('[account] certificate notification failed', error instanceof Error ? error.message : error)
   }
@@ -303,7 +303,7 @@ export async function adminSetTaxExemption(id: number, status: TaxExemptStatus, 
     text: approved
       ? `Hi ${c.name || 'there'},\n\nWe've approved your sales tax exemption${note ? ` (${note})` : ''}. New online orders and invoices to ${c.email} won't be charged the exempt tax.\n\nCANDRON Energy Inc. · +1 (647) 616-2595`
       : `Hi ${c.name || 'there'},\n\nWe couldn't approve the exemption certificate you uploaded${note ? `: ${note}` : ''}. Please reply to this email or upload an updated certificate in your account.\n\nCANDRON Energy Inc. · +1 (647) 616-2595`,
-  }).catch(error => { console.warn('[account] exemption email failed', error instanceof Error ? error.message : error); return null })
+  }, 'account:exemption').catch(error => { console.warn('[account] exemption email failed', error instanceof Error ? error.message : error); return null })
   return sent !== null
 }
 

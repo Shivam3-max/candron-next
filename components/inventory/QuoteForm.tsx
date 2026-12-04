@@ -48,7 +48,7 @@ export default function QuoteForm({ sku, name }: { sku: string; name: string }) 
         <label><span>Phone</span><input name="phone" type="tel" autoComplete="tel" /></label>
         <label><span>Quantity</span><input name="quantity" type="number" min={1} defaultValue={1} /></label>
         <label className="pd-wide"><span>Site details or questions</span><textarea name="notes" rows={3} placeholder="Delivery location, timeline, voltage changes…" /></label>
-        <input name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
+        <input name="leave_this_empty" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
       </div>
       {state === 'error' && <p className="pd-quote-error" role="alert">{error}</p>}
       <button className="btn btn-primary pd-quote-btn" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : `Request quote for ${sku}`}</button>

@@ -21,6 +21,7 @@ export default function OilReadoutForm() {
       line('unit', 'Transformer'), line('rating', 'Rating'), line('fluid', 'Fluid'), line('age', 'Age / year'),
       line('notes', 'Notes')].filter(Boolean).join('\n'))
     ;['unit', 'rating', 'fluid', 'age', 'notes'].forEach(k => data.delete(k))
+    data.set('form', 'oil_readout')
     setState('sending')
     try {
       const res = await fetch('/api/contact', { method: 'POST', body: data })
@@ -69,7 +70,7 @@ export default function OilReadoutForm() {
       <label className="rt-field"><span>Anything we should know? (optional)</span>
         <textarea id="oil-notes" name="notes" rows={3} placeholder="Earlier results, recent faults, loading, alarms…" />
       </label>
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
+      <input type="text" name="leave_this_empty" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
       <button type="submit" className="btn btn-primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send for a free read-out'}</button>
       {state === 'err' && <p className="rr-msg err">{error}</p>}
       <p className="rt-disclaimer">Free for any make of transformer. We use your report only to answer you. Results are advice for planning, not a condition assessment.</p>

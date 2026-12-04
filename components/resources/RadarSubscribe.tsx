@@ -19,6 +19,7 @@ export default function RadarSubscribe({
     const form = e.currentTarget
     const data = new FormData(form)
     data.set('message', request)
+    data.set('form', 'radar')
     setState('sending')
     try {
       const res = await fetch('/api/contact', { method: 'POST', body: data })
@@ -40,7 +41,7 @@ export default function RadarSubscribe({
       <label className="rt-field"><span>Name</span><input id="radar-name" name="name" required autoComplete="name" /></label>
       <label className="rt-field"><span>Company</span><input id="radar-company" name="company" autoComplete="organization" /></label>
       <label className="rt-field"><span>Work email</span><input id="radar-email" name="email" type="email" required autoComplete="email" /></label>
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
+      <input type="text" name="leave_this_empty" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
       <button type="submit" className="btn btn-primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : button}</button>
       {state === 'ok' && <p className="rr-msg ok">{done}</p>}
       {state === 'err' && <p className="rr-msg err">{error}</p>}

@@ -1,18 +1,21 @@
 import { NextResponse } from 'next/server'
 import { isDatabaseConfigured } from '@/lib/db'
-import { clientIp, rateLimited, siteOrigin } from '@/lib/rate-limit'
+import { clientIp, rateLimited, siteOrigin, visitorKey } from '@/lib/rate-limit'
 import { AccountError, requestLoginLink } from '@/lib/shop/customers'
 
 export const dynamic = 'force-dynamic'
 
 /** Emails a one-time sign-in link. The response is the same whether or not the account existed. */
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({})) as { email?: string; next?: string; website?: string }
+  const body = await req.json().catch(() => ({})) as { email?: string; next?: string; website?: string; leave_this_empty?: string }
   const email = String(body.email ?? '').trim().toLowerCase()
-  if (rateLimited(`login-ip:${clientIp(req)}`, 10, 15 * 60_000) || rateLimited(`login-email:${email}`, 3, 15 * 60_000)) {
+  // Per visitor, plus a higher cap per proxy address (which may be a CDN edge shared by many visitors)
+  if (rateLimited(`login-ip:${visitorKey(req)}`, 10, 15 * 60_000) || rateLimited(`login-edge:${clientIp(req)}`, 60, 15 * 60_000) ||
+      rateLimited(`login-email:${email}`, 3, 15 * 60_000)) {
     return NextResponse.json({ error: 'Too many sign-in requests. Please wait a few minutes.' }, { status: 429 })
   }
-  if (body.website) return NextResponse.json({ ok: true }) // honeypot
+  // Hidden anti-spam field ("website" from pages cached before it was renamed)
+  if (body.leave_this_empty || body.website) return NextResponse.json({ ok: true })
   if (!isDatabaseConfigured()) return NextResponse.json({ error: 'Accounts are unavailable right now.' }, { status: 503 })
   try {
     await requestLoginLink(email, siteOrigin(req), String(body.next ?? '/account'))

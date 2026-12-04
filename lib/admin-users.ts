@@ -48,7 +48,7 @@ export async function inviteAdmin(emailInput: string, by: string, origin: string
     to: email,
     subject: 'You’ve been added as a CANDRON website admin',
     text: `${by} added you as an administrator of the CANDRON website (inventory, orders, quotes and customers).\n\nSet your password here (link valid ${LINK_HOURS} hours, single use):\n${link}\n\nThen sign in at ${origin}/admin/login with this email address.\n\nIf you weren't expecting this, ignore this email.`,
-  })
+  }, 'admin:invite')
   return true
 }
 

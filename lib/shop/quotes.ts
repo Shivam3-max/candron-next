@@ -238,7 +238,7 @@ async function emailQuote(id: number) {
           <p style="margin:24px 0 0;font-size:12px;color:#6b7a99">You can also find this quote in your account: <a href="${SITE}/account" style="color:#0047FF">candron.com/account</a> (sign in with this email).</p>
           <p style="margin:8px 0 0;font-size:12px;color:#6b7a99">Questions? Call <a href="tel:+16476162595" style="color:#0047FF">+1 (647) 616-2595</a> or reply to this email.<br>CANDRON Energy Inc. · Toronto, Ontario, Canada</p>
         </div></div>`,
-    })
+    }, 'quote:sent')
     return true
   } catch (error) {
     console.error(`[quotes] quote ${id} email failed`, error instanceof Error ? error.message : error)

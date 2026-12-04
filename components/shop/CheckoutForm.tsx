@@ -100,7 +100,7 @@ export default function CheckoutForm() {
     try {
       const r = await fetch('/api/shop/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...contact, fulfilment, yard, address, acceptTerms, reminder: reminder && !offline, saveAddress: Boolean(account) && saveToAccount, items: items.map(i => ({ id: i.id, quantity: i.quantity })), website: (e.currentTarget as HTMLFormElement).website?.value }),
+        body: JSON.stringify({ ...contact, fulfilment, yard, address, acceptTerms, reminder: reminder && !offline, saveAddress: Boolean(account) && saveToAccount, items: items.map(i => ({ id: i.id, quantity: i.quantity })), leave_this_empty: ((e.currentTarget as HTMLFormElement).elements.namedItem('leave_this_empty') as HTMLInputElement | null)?.value }),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d.url) throw new Error(d.error || 'Could not place the order.')
@@ -182,7 +182,7 @@ export default function CheckoutForm() {
           <label className="shop-wide shop-notes"><span>Notes for our team (site access, offloading, timing)</span>
             <textarea rows={3} value={contact.notes} onChange={e => setC('notes', e.target.value)} />
           </label>
-          <input name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
+          <input name="leave_this_empty" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
         </fieldset>
       </div>
 

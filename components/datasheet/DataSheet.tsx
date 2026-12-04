@@ -158,7 +158,7 @@ export default function DataSheet({ sheetId, pageUrl }: { sheetId: string; pageU
       body.append('company', contact.company)
       body.append('email', contact.email)
       body.append('phone', contact.phone)
-      body.append('website', contact.website)
+      body.append('leave_this_empty', contact.website)
       body.append('message', `${sheet.title} data sheet submitted from ${pageUrl}\n${key}`)
       body.append('details', sheetSummary(sheet, s))
       const res = await fetch('/api/contact', { method: 'POST', body })

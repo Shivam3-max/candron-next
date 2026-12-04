@@ -115,7 +115,7 @@ export async function sendOrderEmails(orderId: number, kind: OrderEmailKind, ref
         ...(kind === 'balance_reminder' && accounting.length ? { cc: accounting } : {}),
         subject: c.subject,
         html: layout(c.title, `${hello}<p style="margin:0 0 12px">${c.intro}</p><p style="margin:0 0 4px;color:#6b7a99;font-size:12px">ORDER ${order.order_number}${order.po_number ? ` · PO ${esc(order.po_number)}` : ''}</p>${summary}${where}${c.extra ?? ''}${button}`),
-      })
+      }, `order:${kind}`)
     }
 
     const t = TEAM[kind]
@@ -132,7 +132,7 @@ export async function sendOrderEmails(orderId: number, kind: OrderEmailKind, ref
           to, replyTo: order.email,
           subject: `${label}: ${order.order_number} · ${formatMoney(Number(order.total), cur)}${order.live_mode ? '' : ' [TEST]'}`,
           html: layout(`${label} · ${order.order_number}`, `${note}${contact}${summary}${where}<p style="margin:0">Payment: ${esc(order.payment_method || '—')}</p><p style="margin:20px 0 0"><a href="${SITE}/admin/orders?id=${order.id}" style="color:#0047FF;font-weight:700">Open in admin →</a></p>`),
-        })
+        }, 'order:team')
       }
       if (!c) return true
     }
@@ -159,7 +159,7 @@ export async function alertTeam(orderId: number, subject: string, message: strin
     await sendMail({
       to, subject: `Action needed: ${subject} (${number})`,
       text: `${message}\n\nOrder ${number}: ${SITE}/admin/orders?id=${orderId}`,
-    })
+    }, 'order:action-needed')
     return true
   } catch (error) {
     console.warn('[shop] team alert failed', error instanceof Error ? error.message : error)
@@ -191,7 +191,7 @@ export async function sendCheckoutReminder(orderId: number): Promise<boolean> {
         <ul style="margin:0 0 16px;padding-left:18px">${lines}</ul>
         <p style="margin:0 0 12px"><a href="${resume}" style="display:inline-block;background:#0047FF;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700">Pick up where you left off</a></p>
         <p style="margin:0;font-size:12px;color:#6b7a99">This is the only reminder we’ll send about this checkout.</p>`),
-    })
+    }, 'order:finish-reminder')
     return true
   } catch (error) {
     console.error(`[shop] checkout reminder for order ${orderId} failed`, error instanceof Error ? error.message : error)
