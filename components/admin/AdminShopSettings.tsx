@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminNav from '@/components/admin/AdminNav'
+import { CATEGORIES } from '@/lib/inventory'
 import type { PickupYard, ShopSettings } from '@/lib/shop/settings'
 import { REGIONS, type CountryCode } from '@/lib/shop/regions'
 
@@ -19,6 +20,7 @@ export default function AdminShopSettings({ initial, adminEmail, stripe }: { ini
   const setPickup = (patch: Partial<ShopSettings['pickup']>) => setS(x => ({ ...x, pickup: { ...x.pickup, ...patch } }))
   const setYard = (i: number, patch: Partial<PickupYard>) => setPickup({ yards: s.pickup.yards.map((y, j) => (j === i ? { ...y, ...patch } : y)) })
   const setDeposit = (patch: Partial<ShopSettings['deposit']>) => setS(x => ({ ...x, deposit: { ...x.deposit, ...patch } }))
+  const setVolume = (patch: Partial<ShopSettings['volumePricing']>) => setS(x => ({ ...x, volumePricing: { ...x.volumePricing, ...patch } }))
   const bandLimits = Array.from(new Set(s.freight.zones.flatMap(z => z.bands.map(b => b.maxLb)))).sort((a, b) => (a ?? Infinity) - (b ?? Infinity))
 
   function setBand(zi: number, maxLb: number | null, price: number | null) {
@@ -79,6 +81,31 @@ export default function AdminShopSettings({ initial, adminEmail, stripe }: { ini
               <span className="ia-hint">Shown on Buy online listings without their own lead time.</span>
             </label>
           </div>
+        </section>
+
+        <section className="ia-card">
+          <h3>Price ranges (volume pricing)</h3>
+          <p className="ia-note">
+            Listings in the ticked categories show a range instead of one price, e.g. <strong>$1,185 – $1,974</strong>:
+            the listed price per unit (charged online), and a low end for orders of <strong>{s.maxQuantity + 1}+ units</strong> through
+            the sales team. Only offer a low price customers can really get: Canadian advertising law (Competition Act) requires it.
+          </p>
+          <div className="ia-grid ia-mt">
+            <label className="ia-field"><span className="ia-label">Low end (% of the listed price)</span>
+              <input inputMode="decimal" value={numOrEmpty(s.volumePricing.percent)} placeholder="No ranges" onChange={e => setVolume({ percent: toNum(e.target.value) })} />
+              <span className="ia-hint">60 = a $1,974 listing shows “from $1,185”. Leave empty to show single prices only. The {s.maxQuantity + 1}+ comes from “Most units per item online”.</span>
+            </label>
+          </div>
+          <div className="ia-toggles ia-mt">
+            {CATEGORIES.map(c => (
+              <label key={c.name} className="ia-check">
+                <input type="checkbox" checked={s.volumePricing.categories.includes(c.name)}
+                  onChange={e => setVolume({ categories: e.target.checked ? [...s.volumePricing.categories, c.name] : s.volumePricing.categories.filter(x => x !== c.name) })} />
+                {c.name}
+              </label>
+            ))}
+          </div>
+          <p className="ia-hint ia-mt">Only listings with one price shown get a range; “Request a quote” listings are unchanged.</p>
         </section>
 
         <section className="ia-card">

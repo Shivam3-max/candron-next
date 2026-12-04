@@ -3,6 +3,8 @@
 // Defaults follow the client's questionnaire answers (Nov 2026).
 import type { RowDataPacket } from 'mysql2/promise'
 import { getDb, isDatabaseConfigured } from '@/lib/db'
+import { CATEGORIES } from '@/lib/inventory'
+import type { VolumeRule } from '@/lib/inventory-format'
 import { isCountry, isRegion, type CountryCode } from '@/lib/shop/regions'
 
 export interface FreightBand { maxLb: number | null; price: number | null }
@@ -21,6 +23,12 @@ export interface ShopSettings {
   offlineHoldDays: number
   /** Most units of one listing a buyer can order online (more = volume pricing by quote) */
   maxQuantity: number
+  /**
+   * Price ranges on listings: the low end is `percent` of the listed price, for volume orders
+   * (maxQuantity + 1 units or more) through the sales team. Online checkout always charges the
+   * listed price. percent null = no ranges.
+   */
+  volumePricing: { percent: number | null; categories: string[] }
   bankDebit: boolean
   automaticTax: boolean
   pickup: { enabled: boolean; hours: string; yards: PickupYard[] }
@@ -60,6 +68,8 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   onlineLimit: 10000,
   offlineHoldDays: 5,
   maxQuantity: 4,
+  // Client, Dec 2026: dry-type transformers show 60 %–100 % of the listed price (5+ units by quote)
+  volumePricing: { percent: 60, categories: ['Dry-Type Transformer (LV)', 'Dry-Type Transformer (MV)'] },
   bankDebit: true,
   automaticTax: true,
   pickup: { enabled: true, hours: 'Monday to Friday, 8 am to 6 pm. After hours by appointment, please call.', yards: DEFAULT_YARDS },
@@ -133,12 +143,19 @@ export function parseSettings(input: unknown): ShopSettings {
   if (new Set(yards.map(y => y.id)).size !== yards.length) throw new Error('Two pickup yards have the same id.')
   const reminderDays = (Array.isArray(d.reminderDays) ? d.reminderDays : String(d.reminderDays ?? '').split(','))
     .map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 365).sort((a, z) => a - z).slice(0, 6)
+  const vp = obj(b.volumePricing)
+  const vpPercent = vp.percent === null || vp.percent === undefined || vp.percent === '' ? null : Number(vp.percent)
+  if (vpPercent !== null && !(vpPercent >= 1 && vpPercent <= 99)) throw new Error('The low end of the price range must be between 1 % and 99 % of the listed price (leave it empty for no ranges).')
   const settings: ShopSettings = {
     enabled: Boolean(b.enabled),
     shipCountries: countries.length ? countries : ['CA'],
     onlineLimit: money(b.onlineLimit),
     offlineHoldDays: int(b.offlineHoldDays, 1, 30, 5),
     maxQuantity: int(b.maxQuantity, 1, 999, 4),
+    volumePricing: {
+      percent: vpPercent === null ? null : Math.round(vpPercent * 100) / 100,
+      categories: (Array.isArray(vp.categories) ? vp.categories.map(String) : []).filter(c => CATEGORIES.some(x => x.name === c)),
+    },
     bankDebit: Boolean(b.bankDebit),
     automaticTax: Boolean(b.automaticTax),
     pickup: { enabled: Boolean(p.enabled), hours: text(p.hours, 200), yards },
@@ -183,6 +200,7 @@ export async function getShopSettings(): Promise<ShopSettings> {
       pickup: { enabled: Boolean(pickup.enabled), hours: String(pickup.hours ?? ''), yards: Array.isArray(pickup.yards) ? pickup.yards : DEFAULT_YARDS },
       freight: { ...DEFAULT_SETTINGS.freight, ...raw.freight },
       usd: { ...DEFAULT_SETTINGS.usd, ...raw.usd },
+      volumePricing: { ...DEFAULT_SETTINGS.volumePricing, ...raw.volumePricing },
       deposit: { ...DEFAULT_SETTINGS.deposit, ...raw.deposit },
       returns: { ...DEFAULT_SETTINGS.returns, ...raw.returns },
       invoice: { ...DEFAULT_SETTINGS.invoice, ...raw.invoice },
@@ -214,4 +232,9 @@ export const stripeLiveMode = () => Boolean(process.env.STRIPE_SECRET_KEY?.start
 export async function shopIsOpen() {
   if (!stripeConfigured()) return false
   return (await getShopSettings()).enabled
+}
+
+/** The price-range rule for listings (lib/inventory-format.ts volumePrice). */
+export function volumeRule(settings: ShopSettings): VolumeRule {
+  return { ...settings.volumePricing, minQty: settings.maxQuantity + 1 }
 }

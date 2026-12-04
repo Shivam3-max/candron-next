@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { RowDataPacket } from 'mysql2/promise'
 import { getDb, isDatabaseConfigured, normalizeProduct, PRIMARY_IMAGE, type CatalogProduct } from '@/lib/db'
+import { withVolumePrice } from '@/lib/inventory-format'
+import { getShopSettings, volumeRule } from '@/lib/shop/settings'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,7 +60,8 @@ export async function GET(request: NextRequest) {
       )
       filters[column] = options.map(o => ({ value: column === 'kva' ? Number(o.value) : o.value, count: Number(o.count) }))
     }
-    return NextResponse.json({ products: rows.map(normalizeProduct), total: Number(countRows[0]?.total || 0), page, limit, filters, databaseAvailable: true })
+    const rule = volumeRule(await getShopSettings())
+    return NextResponse.json({ products: rows.map(r => withVolumePrice(normalizeProduct(r), rule)), total: Number(countRows[0]?.total || 0), page, limit, filters, databaseAvailable: true })
   } catch (error) {
     console.warn('[catalog] Database unavailable; returning empty inventory.', error instanceof Error ? error.message : error)
     return empty()

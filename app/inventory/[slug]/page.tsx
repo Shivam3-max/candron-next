@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPublicProduct } from '@/lib/db'
 import { artFor, CONDITION_NOTE, PHONE, type SpecRow } from '@/lib/inventory'
-import { availability, paragraphs, priceLabel, ratingText } from '@/lib/inventory-format'
+import { availability, paragraphs, priceLabel, ratingText, withVolumePrice } from '@/lib/inventory-format'
 import ProductGallery from '@/components/inventory/ProductGallery'
 import QuoteForm from '@/components/inventory/QuoteForm'
 import CopyCode from '@/components/inventory/CopyCode'
@@ -11,7 +11,7 @@ import DimensionDrawing from '@/components/inventory/DimensionDrawing'
 import ProductCard from '@/components/inventory/ProductCard'
 import AddToCart from '@/components/shop/AddToCart'
 import { purchaseBlock } from '@/lib/shop/catalog'
-import { getShopSettings, shopIsOpen } from '@/lib/shop/settings'
+import { getShopSettings, shopIsOpen, volumeRule } from '@/lib/shop/settings'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,15 +34,18 @@ export default async function InventoryProductPage({ params }: Props) {
   const { slug } = await params
   const result = await getPublicProduct(slug)
   if (!result) notFound()
-  const { product: p, related } = result
+  const settings = await getShopSettings()
+  // Price ranges (volume pricing by quote) per Admin → Shop settings
+  const rule = volumeRule(settings)
+  const p = withVolumePrice(result.product, rule)
+  const related = result.related.map(r => withVolumePrice(r, rule))
 
-  const price = priceLabel(p)
   const avail = availability(p)
   // "Buy online" only when the shop is switched on and this listing is priced, in stock and set to Buy online.
   // Medium/high voltage, custom builds and everything else go through the sales team (Request a quote).
   const open = await shopIsOpen()
   const buyable = open && purchaseBlock(p, p.available) === null
-  const settings = await getShopSettings()
+  const price = priceLabel(p, { online: buyable })
   const shop = buyable ? settings : null
   const leadTime = p.lead_time || (buyable ? settings.defaultShipsIn : '')
   const used = p.condition_name !== 'New'
