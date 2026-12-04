@@ -41,8 +41,8 @@ export async function POST(req: Request) {
     const details = field('details')
     const attachments = formData.getAll('attachments').filter((item): item is File => item instanceof File && item.size > 0)
     const declared = field('form')
-    const source: InquirySource = sku ? 'inventory_quote' : details ? 'datasheet'
-      : declared in INQUIRY_SOURCES ? declared as InquirySource : 'contact'
+    const source: InquirySource = sku ? 'inventory_quote'
+      : declared in INQUIRY_SOURCES ? declared as InquirySource : details ? 'datasheet' : 'contact'
 
     // Validate required fields
     if (!name || !email || !message) {

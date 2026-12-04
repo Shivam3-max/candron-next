@@ -352,7 +352,7 @@ CREATE TABLE IF NOT EXISTS customer_documents (
 -- Stored before any email goes out, so an inquiry is never lost when email fails (Admin → Inquiries).
 CREATE TABLE IF NOT EXISTS inquiries (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  source VARCHAR(30) NOT NULL DEFAULT 'contact' COMMENT 'contact | inventory_quote | oil_readout | radar | datasheet',
+  source VARCHAR(30) NOT NULL DEFAULT 'contact' COMMENT 'contact | inventory_quote | oil_readout | radar | datasheet | configurator',
   name VARCHAR(200) NOT NULL,
   company VARCHAR(200) NOT NULL DEFAULT '',
   email VARCHAR(254) NOT NULL,

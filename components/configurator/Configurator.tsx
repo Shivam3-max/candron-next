@@ -126,7 +126,8 @@ export default function Configurator({ familyLinks }: Props) {
       body.append('company', contact.company)
       body.append('email', contact.email)
       body.append('phone', contact.phone)
-      body.append('website', contact.website)
+      body.append('leave_this_empty', contact.website)
+      body.append('form', 'configurator')
       // The API caps message at 5,000 characters; the full notes also travel in "details", so trim here rather than fail
       body.append('message', `Configurator request: ${family.headline(values)}\nConfiguration ${configCode(family, values)}\nOpen it: ${shareUrl()}${values.notes ? `\n\nNotes:\n${values.notes}` : ''}`.slice(0, 4900))
       body.append('details', plainText(family, values))
@@ -549,7 +550,7 @@ function Review(p: ReviewProps) {
           <label><span>Company</span><input value={c.company} onChange={upd('company')} autoComplete="organization" maxLength={200} /></label>
           <label><span>Email *</span><input required type="email" value={c.email} onChange={upd('email')} autoComplete="email" maxLength={254} /></label>
           <label><span>Phone</span><input type="tel" value={c.phone} onChange={upd('phone')} autoComplete="tel" maxLength={50} /></label>
-          <label className="cf-hp" aria-hidden="true"><span>Website</span><input tabIndex={-1} autoComplete="off" value={c.website} onChange={upd('website')} /></label>
+          <label className="cf-hp" aria-hidden="true"><span>Leave this empty</span><input tabIndex={-1} autoComplete="off" value={c.website} onChange={upd('website')} /></label>
           <label className="cf-file">
             <span>Single-line diagram or spec section (optional)</span>
             <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.dxf,.jpg,.jpeg,.png" onChange={e => p.setFiles(Array.from(e.target.files ?? []).slice(0, 3))} />

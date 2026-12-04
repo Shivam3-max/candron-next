@@ -14,6 +14,7 @@ export const INQUIRY_SOURCES = {
   oil_readout: 'Oil-test read-out',
   radar: 'Projects radar sign-up',
   datasheet: 'Data sheet',
+  configurator: 'Configurator',
 } as const
 export type InquirySource = keyof typeof INQUIRY_SOURCES
 
@@ -64,7 +65,7 @@ function teamEmail(i: InquiryInput, opts: { id: number | null; submittedAt: stri
   const s = { name: esc(i.name), company: esc(i.company), email: esc(i.email), phone: esc(i.phone), message: esc(i.message), details: esc(i.details) }
   const row = (label: string, value: string, color = '#05091F') =>
     `<tr><td style="padding:10px 0;border-bottom:1px solid #f0f2f8;font-size:12px;color:#6b7a99;width:130px">${label}</td><td style="padding:10px 0;border-bottom:1px solid #f0f2f8;font-size:14px;color:${color}">${value}</td></tr>`
-  const kind = i.details ? 'Data Sheet' : i.source === 'contact' ? 'New Inquiry' : INQUIRY_SOURCES[i.source]
+  const kind = i.source === 'configurator' ? 'Configurator Request' : i.details ? 'Data Sheet' : i.source === 'contact' ? 'New Inquiry' : INQUIRY_SOURCES[i.source]
   const html = `
       <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">
         <div style="background:#05091F;padding:24px 32px;border-radius:8px 8px 0 0">
