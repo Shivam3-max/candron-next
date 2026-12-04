@@ -14,7 +14,7 @@ type Filter = 'open' | 'unsent' | 'all' | 'spam'
 type Counts = { open: number; unsent: number; spam: number }
 
 const SOURCES: Record<string, string> = {
-  contact: 'Contact form', inventory_quote: 'Inventory quote', oil_readout: 'Oil-test read-out', radar: 'Projects radar sign-up', datasheet: 'Data sheet', configurator: 'Configurator',
+  contact: 'Contact form', inventory_quote: 'Inventory quote', oil_readout: 'Oil-test read-out', radar: 'Projects radar sign-up', datasheet: 'Data sheet', configurator: 'Configurator', newsletter: 'Inventory list sign-up',
 }
 const EMAIL_LABEL: Record<string, [string, string]> = {
   sent: ['Emailed', 'ok'], failed: ['Email failed', 'bad'], not_configured: ['Not emailed (SMTP off)', 'bad'],

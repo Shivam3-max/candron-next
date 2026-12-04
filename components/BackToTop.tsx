@@ -13,7 +13,8 @@ export default function BackToTop() {
   return (
     <button
       className={[
-        'fixed bottom-8 right-8 z-[999]',
+        // back-to-top: inventory.css lifts it above the product page's phone quote bar
+        'back-to-top fixed bottom-8 right-8 z-[999]',
         'w-11 h-11 rounded-full',
         'bg-blue text-white border-0',
         'flex items-center justify-center cursor-pointer',

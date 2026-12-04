@@ -4,13 +4,32 @@ import Link from "next/link";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [trap, setTrap] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "ok">("idle");
+  const [error, setError] = useState("");
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  // Saved in Admin → Inquiries and emailed to the team, like the other website forms
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
-    setSubscribed(true);
-    setEmail("");
+    if (!email || state === "sending") return;
+    const body = new FormData();
+    body.append("email", email);
+    body.append("form", "newsletter");
+    body.append("leave_this_empty", trap);
+    setState("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/contact", { method: "POST", body });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
+      setState("ok");
+      setEmail("");
+    } catch (err) {
+      setState("idle");
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    }
   };
 
   return (
@@ -27,9 +46,9 @@ export default function Footer() {
               CANDRON is a Toronto-based provider of Canadian-made electrical equipment: switchgear, switchboards, transformers, portable power skids and substations, and remote power and control panels — engineered to your project, factory-tested and delivered with shorter lead times.
             </p>
             <div className="mt-7">
-              {subscribed ? (
-                <p className="text-blue-l text-[1.0625rem] font-semibold">
-                  ✓ You&apos;re subscribed. Thanks!
+              {state === "ok" ? (
+                <p className="text-blue-l text-[1.0625rem] font-semibold" role="status">
+                  ✓ You&apos;re subscribed. Thanks! We&apos;ve emailed you a confirmation.
                 </p>
               ) : (
                 <>
@@ -46,13 +65,19 @@ export default function Footer() {
                       aria-label="Email address for newsletter"
                       className="flex-1 bg-white/[.07] border border-white/[.12] rounded-md py-[.6rem] px-4 text-white text-[1.0625rem] font-body outline-none transition-[border-color] duration-300 focus:border-blue max-md:w-full"
                     />
+                    <label className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                      Leave this empty
+                      <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+                    </label>
                     <button
                       type="submit"
-                      className="bg-blue border-0 rounded-md py-[.6rem] px-[1.1rem] text-white font-title text-[.9375rem] font-bold tracking-[.05em] cursor-pointer transition-[background] duration-300 hover:bg-blue-h max-md:w-full"
+                      disabled={state === "sending"}
+                      className="bg-blue border-0 rounded-md py-[.6rem] px-[1.1rem] text-white font-title text-[.9375rem] font-bold tracking-[.05em] cursor-pointer transition-[background] duration-300 hover:bg-blue-h disabled:opacity-60 disabled:cursor-wait max-md:w-full"
                     >
-                      Subscribe
+                      {state === "sending" ? "Subscribing…" : "Subscribe"}
                     </button>
                   </form>
+                  {error && <p className="text-[#ff8a8a] text-[.95rem] mt-2" role="alert">{error}</p>}
                 </>
               )}
             </div>

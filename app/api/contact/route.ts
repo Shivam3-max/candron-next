@@ -4,7 +4,7 @@ import { clientIp, rateLimited, visitorKey } from '@/lib/rate-limit'
 import { recordQuoteRequest } from '@/lib/shop/quotes'
 
 // Every website form posts here: contact page, inventory quotes, oil-test read-outs, the projects
-// radar sign-up and the data sheet. Each submission is stored (Admin → Inquiries) before it is
+// radar sign-up, the data sheet, the configurator and the footer inventory-list sign-up. Each submission is stored (Admin → Inquiries) before it is
 // emailed, so it is never lost when email fails.
 
 const RATE_LIMIT_MAX = 10
@@ -23,11 +23,13 @@ export async function POST(req: Request) {
   try {
     const formData = await req.formData()
     const field = (k: string) => String(formData.get(k) ?? '').trim()
-    const name = field('name')
     const company = field('company')
     const email = field('email')
     const phone = field('phone')
-    const message = field('message')
+    // The footer inventory-list sign-up asks only for an email address
+    const signUp = field('form') === 'newsletter'
+    const name = field('name') || (signUp ? email : '')
+    const message = field('message') || (signUp ? 'Please add me to the inventory list (product availability updates, industry insights and company news).' : '')
     // Hidden anti-spam field. "leave_this_empty" is the current name; "website" is still read
     // from pages cached before the rename. Form fillers can type into a field called "website",
     // so a hit is stored as suspected spam for review instead of being thrown away.

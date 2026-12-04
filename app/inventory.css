@@ -336,4 +336,6 @@
   .pd-mobilebar small { font-size: .75rem; color: var(--gray); }
   .pd-mobilebar strong { font-family: var(--fd); font-size: 1.1rem; }
   .pd-related { padding-bottom: 6rem; }
+  /* keep the round back-to-top button above the bar instead of over its quote button */
+  body:has(.pd-mobilebar) .back-to-top { bottom: calc(6rem + env(safe-area-inset-bottom)); }
 }

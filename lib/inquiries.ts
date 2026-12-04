@@ -15,6 +15,7 @@ export const INQUIRY_SOURCES = {
   radar: 'Projects radar sign-up',
   datasheet: 'Data sheet',
   configurator: 'Configurator',
+  newsletter: 'Inventory list sign-up',
 } as const
 export type InquirySource = keyof typeof INQUIRY_SOURCES
 
@@ -103,21 +104,39 @@ ${i.message}${i.details ? `\n\n${i.details}` : ''}${i.attachments.length ? `\n\n
   return { subject: `${opts.resend ? 'Resent: ' : ''}${kind} from ${i.name}${i.company ? ` — ${i.company}` : ''}`, html, text }
 }
 
-function confirmationHtml(safeName: string) {
-  return `
+/** The fixed reply a visitor gets. A footer sign-up has no name and asked for updates, not a reply. */
+function confirmationMail(i: InquiryInput) {
+  const signUp = i.source === 'newsletter'
+  const heading = signUp ? 'You’re on our inventory list' : 'We received your request'
+  const greeting = signUp ? 'Hi there,' : `Hi ${i.name},`
+  const body = signUp
+    ? 'Thank you for subscribing to the CANDRON Energy Inc. inventory list. We will email you product availability updates, industry insights and company news. To stop them at any time, reply to this email with “unsubscribe”.'
+    : 'Thank you for contacting CANDRON Energy Inc. We have received your request and a member of our team will get back to you shortly.'
+  const contact = signUp ? 'Looking for something specific? Call us 24/7 at' : 'For urgent needs, call us 24/7 at'
+  const html = `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">
       <div style="background:#05091F;padding:24px 32px;border-radius:8px 8px 0 0">
         <p style="margin:0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5)">CANDRON Energy Inc.</p>
-        <h1 style="margin:8px 0 0;font-size:20px;color:#fff">We received your request</h1>
+        <h1 style="margin:8px 0 0;font-size:20px;color:#fff">${heading}</h1>
       </div>
       <div style="padding:32px;background:#fff;border:1px solid #e8ecf5;border-top:none;border-radius:0 0 8px 8px;font-size:14px;line-height:1.7;color:#05091F">
-        <p style="margin:0 0 16px">Hi ${safeName},</p>
-        <p style="margin:0 0 16px">Thank you for contacting CANDRON Energy Inc. We have received your request and a member of our team will get back to you shortly.</p>
-        <p style="margin:0 0 24px">For urgent needs, call us 24/7 at <a href="tel:+16476162595" style="color:#0047FF">+1 (647) 616-2595</a> or simply reply to this email.</p>
+        <p style="margin:0 0 16px">${esc(greeting)}</p>
+        <p style="margin:0 0 16px">${body}</p>
+        <p style="margin:0 0 24px">${contact} <a href="tel:+16476162595" style="color:#0047FF">+1 (647) 616-2595</a> or simply reply to this email.</p>
         <p style="margin:0;font-size:12px;color:#6b7a99">CANDRON Energy Inc. · Toronto, Ontario, Canada · <a href="https://candron.com" style="color:#6b7a99">candron.com</a></p>
       </div>
     </div>
   `
+  const text = `${greeting}
+
+${body}
+
+${contact} +1 (647) 616-2595 or reply to this email.
+
+CANDRON Energy Inc.
+Toronto, Ontario, Canada
+https://candron.com`
+  return { subject: `${heading} — CANDRON Energy Inc.`, html, text }
 }
 
 /**
@@ -146,19 +165,9 @@ export async function emailInquiry(
   // Confirmation to the visitor. Fixed text only: echoing their message would let
   // anyone use the form to send arbitrary content from candron.com.
   await sendMail({
-    to: { name: i.name, address: i.email },
+    to: i.source === 'newsletter' ? i.email : { name: i.name, address: i.email },
     replyTo: teamAddress(),
-    subject: 'We received your request — CANDRON Energy Inc.',
-    html: confirmationHtml(esc(i.name)),
-    text: `Hi ${i.name},
-
-Thank you for contacting CANDRON Energy Inc. We have received your request and a member of our team will get back to you shortly.
-
-For urgent needs, call us 24/7 at +1 (647) 616-2595 or reply to this email.
-
-CANDRON Energy Inc.
-Toronto, Ontario, Canada
-https://candron.com`,
+    ...confirmationMail(i),
   }, 'inquiry:confirmation').catch(() => { /* logged in mail_log; the team already has the inquiry */ })
   return { ok: true }
 }
