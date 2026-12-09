@@ -67,6 +67,63 @@ Canadian sites need a pad that won't heave. Typical practice is a compacted gran
 4. Keep the specified building clearance (the unit is FR3-filled), install bollards toward the parking lot, and leave a clear area in front.
 5. Inspect the pad and stub-ups against the drawing before the transformer arrives. See [receiving inspection](/blog/transformer-receiving-inspection-checklist).
 
+## Precast or poured?
+
+| | Precast pad | Poured-in-place pad |
+|---|---|---|
+| Best for | Standard sizes, utility-standard pads | Large, heavy or custom units |
+| Schedule | Fast: set on a prepared base | Needs forming, curing time |
+| Openings | Fixed by the precast design | Shaped to the exact outline drawing |
+| Quality | Factory-controlled | Depends on site work |
+| Winter construction | Easier | Needs cold-weather concreting |
+
+## What the pad drawing should show
+
+- Pad outline and thickness, with reinforcement
+- Transformer footprint and anchor or hold-down points
+- HV and LV cable windows with their exact positions
+- Conduit stub-ups: size, number, spares, height above the pad
+- Grounding ring, rods and connection points
+- Base preparation: granular depth, compaction, drainage
+- Clearances to buildings, openings and property lines
+- Bollards, oil containment and the clear working area
+
+## Cable and conduit details
+
+- **Spare conduits:** install at least one spare for future cables. Adding one later means breaking the pad.
+- **Bending radius:** shielded medium-voltage cable needs a generous radius, commonly about 12 times the cable's outside diameter (use the cable maker's figure). Conduit sweeps and the window must allow it.
+- **Sealing:** seal conduit ends against water, frost heave and rodents.
+- **Cable length:** leave enough length to reach the bushings or elbows without strain.
+
+## Inspect before the transformer arrives
+
+1. The pad is level and to the specified dimensions.
+2. Windows and stub-ups match the transformer's outline drawing.
+3. Grounding is in place and accessible.
+4. The crane path and set-down area are clear and firm.
+5. The utility or engineer has inspected and accepted the pad, if required.
+
+## Common mistakes
+
+- Pouring from a generic drawing, then finding the cable window under the wrong compartment
+- No spare conduits
+- Landscaping, fences or snow storage blocking the doors or working area
+- Grounding left until after the transformer is set
+- Building too close to the transformer later, breaking the clearance
+
+## Who supplies what?
+
+| Item | Usually supplied by |
+|---|---|
+| Outline drawing and weights | Transformer supplier |
+| Pad design | Utility standard, or the owner's engineer |
+| Pad, base, conduits and grounding | Civil and electrical contractors |
+| Setting the transformer | Contractor with a crane, or the utility for its own units |
+| Cable terminations | Electrical contractor, or the utility on its side |
+| Inspection | Utility (its units) and ESA |
+
+Agree these splits in the contract documents so nothing falls between trades.
+
 ## Frequently asked questions
 
 ### How big is a padmount transformer pad?
@@ -84,3 +141,11 @@ Utilities usually require a clear working area in front of the doors, commonly a
 ### Who inspects the pad?
 
 The utility inspects pads for utility-owned transformers, and ESA inspects the electrical installation.
+
+### How thick is a transformer pad?
+
+It depends on the transformer's weight, the soil and the design. The engineer or the utility standard sets it.
+
+### Do I need oil containment under a padmount?
+
+Not always. It depends on the fluid volume, how close it is to drains, water or sensitive areas, and local requirements. Natural ester fluids are biodegradable but still need spill planning.

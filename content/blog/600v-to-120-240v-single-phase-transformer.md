@@ -70,6 +70,39 @@ A restaurant fit-out needs about 30 kVA of 240 V cooking equipment that is rated
 - Enclosure: ventilated indoor, or with a weather shield. Small units may be encapsulated for dusty or outdoor locations. See [encapsulated transformers](/products/transformers/dry-type-lv/encapsulated).
 - Canadian certification mark and NRCan efficiency compliance
 
+## Single-phase 120/240 V or three-phase 208Y/120 V?
+
+| Question | Single-phase 600–120/240 V | Three-phase 600–208Y/120 V |
+|---|---|---|
+| Loads rated 240 V only | Yes | No (208 V only) |
+| Three-phase loads (motors, RTUs) | No | Yes |
+| Balanced on the 600 V system | Only with several units rotated across phases | Yes, inherently |
+| Typical use | Trailers, residential-style suites, 240 V kitchen or lab equipment, farm buildings | Receptacles, tenant panels, most commercial loads |
+| Size range | Up to about 167 kVA common | Up to 750 kVA or more |
+
+## Sizing for continuous and motor loads
+
+- **Continuous loads** (heating, lighting, chargers running three hours or more) are calculated at 125% under the CE Code. Allow for this in the transformer size.
+- **Motors** draw 6–8 times their running current when starting. A single-phase transformer feeding a large compressor or well pump must hold the voltage dip within the equipment's limits. Step up a size if the motor is a large part of the load.
+- **Growth:** add 20–25%.
+
+**Worked example: a construction trailer compound.** Six site trailers, each with a 100 A, 120/240 V panel. Calculated demand is about 9 kVA per trailer, so 54 kVA, and with 25% margin 67.5 kVA. Choose a 75 kVA single-phase unit, with primary current 125 A at 600 V and secondary 312.5 A at 240 V, feeding a 400 A, 120/240 V distribution panel. With more trailers coming later, connect the next unit on a different phase pair.
+
+## Installation notes
+
+- **Location and ventilation:** keep the nameplate clearances and don't block vents. Smaller units are often wall-mounted; larger ones sit on the floor or a pad.
+- **Outdoors:** use a weather shield kit or an outdoor-rated enclosure. Encapsulated units suit dusty or wet locations.
+- **Cable entry:** bring conductors in below the live parts, following the manufacturer's drawing.
+- **Secondary conductors:** size and protect them per the code, because the secondary current is 2.5 times the primary current.
+- **Labelling:** identify the source, voltage and the phase pair feeding the unit.
+
+## Common mistakes
+
+- Connecting every single-phase unit to the same phase pair, which unbalances the 600 V system
+- Bonding the neutral at both the transformer and the panel (a double bond puts neutral current on ground paths)
+- Forgetting the 120 V loads on each leg of the secondary also need balancing
+- Choosing a single-phase unit when the loads would run fine on 208 V three-phase
+
 ## Frequently asked questions
 
 ### Can I get 120/240 V from a three-phase 600 V system?
@@ -87,3 +120,11 @@ No. The 120/240 V unit is single-phase with a centre-tapped secondary. A 600–2
 ### Can I use three single-phase transformers instead of one three-phase unit?
 
 Yes. Three single-phase units can be connected as a three-phase bank. A single three-phase unit is usually smaller and cheaper.
+
+### What is the difference between 347 V and 600 V primary units?
+
+A 600 V primary connects between two phases. A 347 V primary connects between one phase and neutral. Both make 120/240 V, but the 347 V unit loads a single phase.
+
+### Can I step 120/240 V back up to 600 V?
+
+Only with a unit designed or approved for step-up duty. See [step-up transformers and reverse feeding](/blog/step-up-transformers-reverse-feeding).

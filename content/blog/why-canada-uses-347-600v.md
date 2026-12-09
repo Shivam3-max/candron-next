@@ -68,6 +68,41 @@ At 600 V the feeder carries 180 A less. That's usually one parallel conductor se
 
 Homes and small buildings in Canada take 120/240 V single-phase. Apartments, condos and commercial spaces with three-phase services use 120/208 V. See [208 V vs 240 V](/blog/208v-vs-240v).
 
+## Running 480 V and 208 V equipment in a 600 V building
+
+| Option | Good for | Watch for |
+|---|---|---|
+| 600–480 V isolation transformer | US machines, mixed loads, sensitive equipment | Size for the motor starting current; creates a new separately derived system. See [600 V to 480 V](/blog/600v-to-480v-transformer). |
+| 600–480 V autotransformer | Three-phase motors and loads with no neutral | Smaller and cheaper, but no isolation. See [isolation vs autotransformer](/blog/isolation-transformer-vs-autotransformer). |
+| Order the 575 V version | New equipment | Often the cheapest overall, and no transformer losses |
+| VFD rated for 600 V input | Motors on drives | Check the drive's input voltage range and certification |
+| 600–208Y/120 V transformer | 208 V equipment and 120 V receptacles | The standard building solution. See [600 V to 208 V](/blog/600v-to-208v-transformer). |
+
+A 480 V motor must never be connected directly to 600 V. That is 25% overvoltage: the motor saturates, overheats and fails quickly.
+
+## 347 V lighting: what to know
+
+- **Drivers and ballasts must be rated for 347 V.** Many "universal" LED drivers cover only 120–277 V. Order 347 V or 347–480 V drivers for Canadian projects.
+- **Switches and controls** must be rated for the circuit voltage. Many lighting controls switch 347 V through relays or low-voltage control.
+- **Code rules:** the CE Code has specific requirements for 347 V lighting, for example on how luminaires and switches are installed. Check the current edition.
+
+**Worked example: load per lighting circuit.** A 20 A lighting circuit loaded to 16 A carries:
+
+| Voltage | Load per circuit |
+|---|---|
+| 120 V | 1.9 kW |
+| 277 V | 4.4 kW |
+| 347 V | 5.6 kW |
+
+At 347 V, each circuit carries about 2.9 times the lighting of a 120 V circuit. A large floor plate needs far fewer home runs and panel positions.
+
+## Common mistakes
+
+- Ordering US-standard 480 V equipment for a 600 V site, then adding a transformer late
+- Specifying 120–277 V LED drivers on a 347 V lighting system
+- Treating 575 V and 600 V as different systems. 575 V is the motor nameplate for a 600 V system.
+- Forgetting the 120/208 V transformers in the electrical room heat and space budget
+
 ## Sources
 
 - CSA C235, *Preferred voltage levels for AC systems, 0 to 50 000 V*
@@ -90,3 +125,11 @@ Yes, with a 600–480 V step-down transformer, or by ordering the 600 V version.
 ### What does 347/600 mean?
 
 A three-phase, four-wire wye system with 600 V between phases and 347 V from each phase to neutral.
+
+### Is 575 V the same as 600 V?
+
+Yes, in practice. 600 V is the nominal system voltage, and 575 V is the nameplate voltage of motors and equipment meant for that system, allowing for voltage drop.
+
+### Can a 480 V motor run on 600 V?
+
+No. 600 V is 25% above its rating and will destroy it. Use a 600–480 V transformer or a 575 V motor.

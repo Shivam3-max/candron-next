@@ -53,6 +53,45 @@ You don't choose. The utility's local system decides. What you can control:
 
 The project is in a Toronto Hydro 13.8 kV area that the utility plans to convert to 27.6 kV. The engineer specifies a 2,000 kVA padmount with a 13.8 × 27.6 kV dual-voltage primary, insulation and BIL rated for 27.6 kV, a 347/600 V secondary, and 27 kV-class elbows on 28 kV cable. When Toronto Hydro converts the feeder, the transformer is reconnected rather than replaced.
 
+## Why utilities convert to higher voltages
+
+At the same current, a feeder's capacity rises in proportion to voltage. A 27.6 kV feeder carries about 6.6 times the power of a 4.16 kV feeder at the same current (27.6 ÷ 4.16 = 6.6), with lower losses. That's why Ontario utilities have been converting old 4.16 kV areas to 13.8 kV and 27.6 kV, especially where load is growing from electrification and new development.
+
+## Three-wire or four-wire?
+
+Ontario systems can be three-wire (delta or ungrounded) or four-wire grounded wye. A 27.6 kV four-wire system has 16 kV from line to ground, which allows single-phase transformers connected line to neutral. The system type affects:
+
+- the transformer primary connection (delta, or grounded-wye)
+- surge arrester ratings
+- fusing and ground-fault detection
+- which single-phase transformers can be used
+
+Ask your utility for the system type as well as the voltage.
+
+## Typical equipment classes by voltage
+
+| System voltage | Equipment class | Typical BIL range |
+|---|---|---|
+| 4.16 kV | 5 kV | 60 kV |
+| 8.32 kV | 15 kV | 95 kV |
+| 13.8 kV | 15 kV | 95 kV |
+| 27.6 kV | 27 kV (25 kV transformer class) | 125–150 kV |
+| 44 kV | 46 kV | 200–250 kV |
+
+These are common values. The utility's standards and the equipment standards set the exact BIL. See [transformer BIL](/blog/transformer-bil-basic-impulse-level).
+
+## Primary metering at each voltage
+
+Customers who take supply at medium voltage are metered at that voltage, through current and voltage transformers in a metering cabinet or switchgear section that meets the utility's requirements. The instrument transformers and the cabinet must match the supply voltage class. See [customer-owned substations](/blog/customer-owned-substation-ontario).
+
+## Common mistakes
+
+- Specifying a transformer before the utility confirms the voltage and system grounding
+- Ordering a single-voltage primary in an area the utility plans to convert
+- Using 15 kV-class cable, elbows or arresters on a 27.6 kV system
+- Assuming the neighbouring site's voltage applies to yours; feeders differ street by street
+- Forgetting that a voltage conversion also changes fault current and fuse ratings
+
 ## Sources
 
 - [Toronto Hydro: Conditions of Service](https://torontohydro.com/conditions-of-service)
@@ -76,3 +115,11 @@ A primary winding that can be reconnected for two supply voltages, for example 1
 ### Does Toronto Hydro still use 4.16 kV?
 
 Some legacy 4.16 kV systems remain, but they are being phased out and converted to higher voltages.
+
+### What voltage is my building supplied at?
+
+Small and medium buildings are usually supplied at low voltage (120/240 V, 120/208 V or 347/600 V) from a utility transformer. Large sites may take supply at 13.8 kV, 27.6 kV or 44 kV. Your utility bill or connection agreement states it.
+
+### Can I choose a higher supply voltage?
+
+Not directly. The utility offers what its local system provides. Very large loads may be connected at a higher voltage through a customer-owned substation.

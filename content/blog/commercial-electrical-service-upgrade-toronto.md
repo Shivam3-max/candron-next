@@ -71,6 +71,50 @@ A commercial building adds 300 kW of heat pumps and 20 EV chargers. Twelve month
 
 Expect several months to over a year for a full upgrade with utility transformer work. Switchboards and padmounts can take months to supply. See [lead times in Canada](/blog/transformer-switchgear-lead-times-canada).
 
+## Signs you're running out of capacity
+
+- The main or feeder breakers trip under peak load
+- Infrared scans show hot switchboard sections or connections. See [thermography](/blog/infrared-thermography-electrical-inspection).
+- Voltage complaints or equipment dropouts at peak times
+- 12-month demand data shows peaks near the service rating
+- The utility tells you its transformer is near capacity
+
+## Who does what
+
+| Party | Role |
+|---|---|
+| Owner or property manager | Defines the loads and schedule, approves budget, arranges shutdowns |
+| Professional engineer | Load calculation, design, coordination and arc-flash study, utility and ESA submissions |
+| Licensed electrical contractor | Notification to ESA, installation, cutover |
+| Utility (Toronto Hydro, Alectra, Hydro One) | Supply design, transformer, metering, connection |
+| ESA | Plan review where used, inspections, Authorization to Connect |
+| Equipment supplier | Switchboards, transformers, submittals, test reports, delivery |
+
+## Typical timeline
+
+| Phase | Indicative duration |
+|---|---|
+| Demand data review and load study | Weeks to two months |
+| Design and utility application | One to three months |
+| Utility review and offer to connect | Weeks to months, depending on the utility and scope |
+| Equipment supply | Months for switchboards and padmounts. See [lead times](/blog/transformer-switchgear-lead-times-canada). |
+| Civil and electrical installation | Weeks |
+| Cutover | Usually one planned shutdown, often a weekend |
+
+These durations are indicative. Utility scope and equipment lead times vary widely, so confirm them at the start.
+
+## Fault current goes up with capacity
+
+A larger utility transformer usually means more available fault current at your service. Existing breakers and panels downstream may then be underrated, even if they aren't being replaced. Check every piece of equipment against the new fault level. See [available fault current](/blog/available-fault-current-ontario).
+
+## Common mistakes
+
+- Sizing from panel ratings instead of measured demand
+- Ordering the switchboard before the utility confirms voltage, metering and fault level
+- Forgetting downstream equipment ratings after the fault current rises
+- No temporary power plan for elevators, fire pumps and life-safety loads during the cutover
+- Leaving the utility application until the design is final
+
 ## Frequently asked questions
 
 ### How much does a commercial service upgrade cost in Toronto?
@@ -88,3 +132,11 @@ For commercial services, yes. Design, load calculations and coordination should 
 ### Who do I contact outside Toronto?
 
 Your local distribution company: for example Alectra (Mississauga, Brampton, Vaughan, Markham and others), Hydro One, Elexicon or Oakville Hydro.
+
+### Can I upgrade the switchboard without changing the utility transformer?
+
+Sometimes. If the utility transformer has spare capacity, the utility may allow a larger service from the same transformer. Ask early.
+
+### Does a service upgrade need a shutdown?
+
+Almost always, for the final cutover. Careful planning and temporary power keep it short.
