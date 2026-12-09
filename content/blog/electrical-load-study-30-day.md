@@ -61,6 +61,47 @@ A 600 V, 1,000 A service. Twelve months of utility data show a 410 kVA peak in J
 - Ignoring power factor and harmonics when sizing a transformer
 - Not documenting how the data was used. The service should be labelled with the new calculated load and its basis.
 
+## Choosing the logging points
+
+| Point | Why log it |
+|---|---|
+| Service entrance | Total building demand, to check service capacity |
+| Main feeders | Find which part of the building drives the peak |
+| Transformer secondaries | Transformer loading, unbalance and harmonics. See [how to size a transformer](/blog/how-to-size-a-transformer). |
+| Large loads (chillers, compressors, chargers) | Duty cycle and coincidence with the building peak |
+| Problem circuits | Voltage sags, nuisance trips, power-quality complaints |
+
+## Reading the results
+
+A typical summary from a 30-day study on a 500 kVA, 600 V transformer secondary:
+
+| Measurement | Result | What it means |
+|---|---|---|
+| Peak demand (15-minute) | 410 kVA | 82% loaded at peak |
+| Average load | 220 kVA | Plenty of capacity outside peaks |
+| Power factor at peak | 0.86 | kW is 353 kW; correcting PF would free capacity |
+| Current unbalance | 12% | Rebalance single-phase loads |
+| Voltage THD | 3% | Acceptable |
+| Current THD | 28% | Heavy non-linear load; heats the transformer more than kVA suggests |
+
+**Interpretation:** at 82% loading with 28% current THD, a standard (K-1) transformer is running hotter than its kVA shows. Before adding load, consider rebalancing, power factor correction and, at replacement, a K-rated unit. See [K-factor transformers](/blog/k-factor-transformers-explained) and [power factor correction](/blog/power-factor-correction-capacitors).
+
+## Load study or utility demand data?
+
+| | 12 months of utility demand data | 30-day load study |
+|---|---|---|
+| Covers | The service as a whole | Any point: service, feeders, transformers, single loads |
+| Seasonal peaks | Yes, the full year | Only the 30 days recorded |
+| Power quality | No | Voltage, unbalance, harmonics, power factor |
+| Code basis for adding load | Yes (CE Code) | Supporting data; confirm with the engineer and ESA |
+| Cost | Usually free from the utility | Logger rental or a testing company |
+
+Most projects use both: the utility data for the service decision, and the logger to find where the load sits and how clean it is.
+
+## Who should do the study?
+
+A qualified electrical contractor or testing company with a three-phase power logger, and a professional engineer to interpret the results for design. Installing clamps on energized equipment needs trained people, an energized work procedure and arc-flash PPE. See [CSA Z462](/blog/arc-flash-csa-z462).
+
 ## Sources
 
 - [ESA: Ontario Electrical Safety Code](https://esasafe.com/role/oesc/)
@@ -85,3 +126,11 @@ Yes. Loggers are installed on energized equipment by qualified people with prope
 ### What interval should the logger use?
 
 15 minutes is standard for demand. Use shorter intervals for power-quality problems.
+
+### What equipment is used for a load study?
+
+A three-phase power logger or power-quality analyzer with current clamps and voltage leads, set to record demand and power quality at fixed intervals.
+
+### Can a load study help size a new transformer?
+
+Yes. Measured peak, power factor and harmonics give a far better basis than adding nameplate ratings, which usually oversizes the transformer.

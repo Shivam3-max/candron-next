@@ -64,6 +64,57 @@ A Toronto plant's 2,000 A, 600 V switchgear uses breakers that are no longer sup
 - **Retrofit:** new breakers would still sit in a lineup whose bus bracing is below the new fault level. That isn't acceptable.
 - **Replacement:** a new lineup rated for the higher fault current, with arc-resistant construction and remote racking, cut over in two weekend shutdowns using a temporary tie.
 
+## What a condition assessment should include
+
+| Test or check | What it finds |
+|---|---|
+| Visual and thermographic inspection | Overheating, tracking, corrosion, moisture |
+| Insulation resistance | Deteriorated insulation on bus and breakers |
+| Contact resistance | Worn or poorly seated contacts and joints |
+| Breaker timing and trip testing | Slow or failed operation, trip unit faults |
+| Protective relay testing | Settings and relay health |
+| Partial discharge (medium voltage) | Insulation breakdown before failure |
+| Ratings review | Interrupting and withstand ratings vs today's fault current |
+| Arc-flash study | Incident energy at each position |
+
+See [CSA Z463 electrical maintenance](/blog/csa-z463-electrical-maintenance) and [NETA acceptance testing](/blog/neta-acceptance-testing-explained).
+
+## Reducing arc-flash hazard without full replacement
+
+If ratings and condition are acceptable but incident energy is high, consider:
+
+- **Faster protection:** updated relay settings, an arc-flash relay or a maintenance (energy-reducing) switch that speeds tripping while people work
+- **Remote racking:** operators rack breakers from outside the flash boundary
+- **Infrared windows:** thermography without opening covers
+- **Retrofit breakers** with modern trip units that support energy-reducing settings
+
+These measures don't fix inadequate ratings. They reduce exposure on otherwise sound gear.
+
+## Cost and downtime at a glance
+
+| | Retrofit | Replacement |
+|---|---|---|
+| Capital cost | Lower | Higher |
+| Outage | Cell by cell, short | Longer, or phased with a temporary supply |
+| Ratings | Limited to the existing lineup | Sized for today and future growth |
+| Arc-flash | Improved only through protection changes | Arc-resistant options available |
+| Floor space and cables | Unchanged | May change |
+| Life added | Extends breakers; bus and structure age on | Resets the whole lineup |
+
+## Ontario-specific points
+
+- **ESA:** retrofit and replacement work need notification and inspection. Modifying certified switchgear can require a field evaluation.
+- **Utility:** if the switchgear is service equipment with utility metering, coordinate with Toronto Hydro or your utility.
+- **Maintenance program:** follow CSA Z463 after the work, so the new or retrofitted gear doesn't age the same way.
+
+## Common mistakes
+
+- Deciding by age alone, without testing or a ratings check
+- Retrofitting breakers into a lineup whose bus is underrated for today's fault current
+- Ordering new switchgear before the utility confirms the fault level and metering
+- No temporary power plan for life-safety and critical loads during the cutover
+- Skipping the arc-flash study update after the work, which leaves wrong labels on the gear
+
 ## Frequently asked questions
 
 ### How long does switchgear last?
@@ -81,3 +132,11 @@ Usually yes, and the outages are shorter. But it doesn't fix inadequate ratings,
 ### How long does new switchgear take to deliver?
 
 Typically months, depending on the type and the market. Check current [lead times](/blog/transformer-switchgear-lead-times-canada) and order early.
+
+### Can I add a section to old switchgear?
+
+Sometimes, if a compatible section is still available and the bus ratings allow it. Often it isn't, which pushes the decision toward replacement.
+
+### Do retrofitted breakers need a field evaluation?
+
+They can, if the change modifies the certified assembly. Confirm with ESA and the retrofit supplier before ordering.
