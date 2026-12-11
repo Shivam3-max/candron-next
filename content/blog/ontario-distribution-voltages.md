@@ -51,7 +51,7 @@ You don't choose. The utility's local system decides. What you can control:
 
 ## Worked example: a new 2,000 kVA padmount in Toronto
 
-The project is in a Toronto Hydro 13.8 kV area that the utility plans to convert to 27.6 kV. The engineer specifies a 2,000 kVA padmount with a 13.8 × 27.6 kV dual-voltage primary, insulation and BIL rated for 27.6 kV, a 347/600 V secondary, and 27 kV-class elbows on 28 kV cable. When Toronto Hydro converts the feeder, the transformer is reconnected rather than replaced.
+The project is in a Toronto Hydro 13.8 kV area that the utility plans to convert to 27.6 kV. The engineer specifies a 2,000 kVA padmount with a 13.8 × 27.6 kV dual-voltage primary, insulation and BIL rated for 27.6 kV, a 347/600 V secondary, and elbows and 28 kV cable rated for the 15.9 kV phase-to-ground voltage of a 27.6 kV system. See [loadbreak vs deadbreak elbows](/blog/loadbreak-vs-deadbreak-elbows). When Toronto Hydro converts the feeder, the transformer is reconnected rather than replaced.
 
 ## Why utilities convert to higher voltages
 
