@@ -19,16 +19,25 @@ export function snippet(text: string, max = 158) {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;—\s]+$/, '')}…`
 }
 
+/** Shown when a page is shared and has no picture of its own. */
+const DEFAULT_IMAGE = '/images/switchgear.jpg'
+const TITLE_MAX = 65
+const SUFFIX = ' | CANDRON'
+
+/** Adds the brand suffix (from the root layout's template) only when the whole title still fits in a search result. */
+export const pageTitle = (title: string): Metadata['title'] =>
+  title.length + SUFFIX.length > TITLE_MAX ? { absolute: title } : title
+
 /** Standard page metadata: title, trimmed description, canonical and social cards. */
-export function pageMeta({ title, description, path, image }: { title: string; description: string; path: string; image?: string }): Metadata {
+export function pageMeta({ title, description, path, image = DEFAULT_IMAGE }: { title: string; description: string; path: string; image?: string }): Metadata {
   const desc = snippet(description)
-  const images = image ? [{ url: image }] : undefined
   return {
-    title,
+    title: pageTitle(title),
     description: desc,
     alternates: { canonical: path },
-    openGraph: { title: `${title} | CANDRON`, description: desc, url: path, ...(images && { images }) },
-    twitter: { card: 'summary_large_image', title: `${title} | CANDRON`, description: desc, ...(images && { images: [image as string] }) },
+    // A page's openGraph replaces the layout's, so the shared fields are repeated here
+    openGraph: { type: 'website', locale: 'en_CA', siteName: 'CANDRON Energy Inc.', title: `${title}${SUFFIX}`, description: desc, url: path, images: [{ url: image }] },
+    twitter: { card: 'summary_large_image', title: `${title}${SUFFIX}`, description: desc, images: [image] },
   }
 }
 
@@ -48,17 +57,20 @@ export const faqLd = (items: { q: string; a: string }[]) => ({
   mainEntity: items.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 })
 
-export const productLd = ({ name, description, path, category, image }: { name: string; description: string; path: string; category: string; image?: string }) => ({
+/**
+ * Engineered-to-order range pages have no fixed price, and Google rejects a Product without an offer,
+ * review or rating. They are described as a page about the product; priced stock items use Product.
+ */
+export const productPageLd = ({ name, description, path, category, image }: { name: string; description: string; path: string; category: string; image?: string }) => ({
   '@context': 'https://schema.org',
-  '@type': 'Product',
+  '@type': 'ItemPage',
   name,
   description: snippet(description, 300),
-  category,
   url: `${SITE}${path}`,
-  ...(image && { image: `${SITE}${image}` }),
-  brand: { '@type': 'Brand', name: 'CANDRON' },
-  countryOfOrigin: { '@type': 'Country', name: 'Canada' },
-  seller: { '@id': ORG_ID },
+  inLanguage: 'en-CA',
+  ...(image && { primaryImageOfPage: `${SITE}${image}` }),
+  about: { '@type': 'Thing', name, description: category },
+  publisher: { '@id': ORG_ID },
 })
 
 export const articleLd = ({ title, description, path, published, updated, image, keywords }: {

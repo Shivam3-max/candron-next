@@ -5,7 +5,7 @@ description: Why US machinery rated 480 V needs a transformer on a Canadian 600 
 date: 2026-10-29
 category: transformers
 keywords: 600V to 480V transformer, 480V equipment in Canada, 600V to 480V autotransformer, step down transformer 600 to 480, 575V vs 600V, imported machinery transformer Canada
-related: Dry-type autotransformers | /products/transformers/dry-type-lv/autotransformer; Standard dry-type transformers | /products/transformers/dry-type-lv/standard; Drive isolation transformers | /products/transformers/dry-type-lv/drive-isolation; Transformer kVA calculator | /resources/kva-calculator
+related: Dry-type autotransformers | /products/transformers/dry-type-lv/autotransformer; Standard dry-type transformers | /products/transformers/dry-type-lv/standard; Drive isolation transformers | /products/transformers/dry-type-lv/drive-isolation; Transformer kVA calculator | /resources/kva-calculator; Stock sizes and prices | /inventory
 cta: See dry-type autotransformers | /products/transformers/dry-type-lv/autotransformer
 ---
 

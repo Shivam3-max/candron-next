@@ -7,7 +7,7 @@ import MobileCollapse from '@/components/range/MobileCollapse'
 import JsonLd from '@/components/JsonLd'
 import RelatedArticles from '@/components/blog/RelatedArticles'
 import { productHref, productsIn, type RangeDef, type RangeFamily } from '@/lib/ranges/core'
-import { SITE, breadcrumbLd, pageMeta } from '@/lib/seo'
+import { SITE, breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
 import { sheetForRange } from '@/lib/datasheets'
 
 export function familyMetadata(f: RangeFamily) {
@@ -24,6 +24,7 @@ export default function FamilyPage({ r, f }: { r: RangeDef; f: RangeFamily }) {
       <JsonLd data={[
         breadcrumbLd([...r.hub.crumbs.map(c => ({ name: c.label, href: c.href })), { name: r.name, href: r.hubHref }, { name: f.short, href: f.href }]),
         { '@context': 'https://schema.org', '@type': 'ItemList', name: f.meta.title, itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${SITE}${productHref(r, p)}` })) },
+        ...(f.faqs?.length ? [faqLd(f.faqs)] : []),
       ]} />
       <div className="page-hero dt-hero">
         <div className="page-hero-bg dt-hero-bg" />
@@ -97,6 +98,18 @@ export default function FamilyPage({ r, f }: { r: RangeDef; f: RangeFamily }) {
         </div>
       </section>
 
+      {f.faqs && f.faqs.length > 0 && (
+        <section className="section bg-white">
+          <div className="container dt-faq-wrap">
+            <div className="label">FAQ</div>
+            <h2 className="mb-6">Common questions</h2>
+            <div className="dt-faq">
+              {f.faqs.map(q => <details key={q.q}><summary>{q.q}</summary><p>{q.a}</p></details>)}
+            </div>
+          </div>
+        </section>
+      )}
+
       {others.length > 0 && (
         <section className="section bg-off">
           <div className="container">
@@ -116,7 +129,7 @@ export default function FamilyPage({ r, f }: { r: RangeDef; f: RangeFamily }) {
         </section>
       )}
 
-      <RelatedArticles path={f.href} title="Related guides" />
+      <RelatedArticles path={f.href} title="Related guides" count={6} />
       <RangeNav r={r} />
 
       <div className="cta-band">

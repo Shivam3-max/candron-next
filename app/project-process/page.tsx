@@ -125,7 +125,7 @@ export default function ProjectProcessPage() {
 
             <figure className="relative aspect-square max-lg:aspect-[4/3] max-sm:aspect-square overflow-hidden rounded-[18px] border border-white/[.12] bg-[#CBECEF] rv-r">
               <Image
-                src="/images/projects/panelboard-design-stage/panelboard-design-stage.png"
+                src="/images/projects/panelboard-design-stage/panelboard-design-stage.webp"
                 alt="Engineering model showing a panelboard internal frame, main breaker, branch breakers, and bus connections during the design stage"
                 fill
                 className="object-contain p-4 max-sm:p-2"

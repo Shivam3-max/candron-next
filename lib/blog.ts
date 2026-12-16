@@ -146,10 +146,25 @@ export const getPost = (slug: string) => getAllPosts().find(p => p.slug === slug
 export const categoryOf = (slug: string) => CATEGORIES.find(c => c.slug === slug)!
 export const postsIn = (category: string) => getAllPosts().filter(p => p.category === category)
 
-/** Other posts to read next: same category first, then the newest. */
-export function relatedPosts(post: Post, n = 3) {
-  const others = getAllPosts().filter(p => p.slug !== post.slug)
-  return [...others.filter(p => p.category === post.category), ...others.filter(p => p.category !== post.category)].slice(0, n)
+const STOP = new Set(['what', 'how', 'the', 'and', 'for', 'guide', 'canada', 'canadian', 'ontario', 'transformer', 'transformers', 'vs', 'electrical', 'to', 'of', 'in', 'a', 'is'])
+const terms = (p: Post) => new Set(`${p.title} ${p.keywords.join(' ')}`.toLowerCase().split(/[^a-z0-9.]+/).filter(w => w.length > 1 && !STOP.has(w)))
+
+/**
+ * Other posts to read next: the closest matches by topic, then the next posts in the same category,
+ * wrapping around. The wrap-around means every post is linked from others, not just the newest ones.
+ */
+export function relatedPosts(post: Post, n = 6) {
+  const mine = terms(post)
+  const similar = getAllPosts()
+    .filter(p => p.slug !== post.slug)
+    .map(p => ({ p, s: [...terms(p)].filter(w => mine.has(w)).length + (p.category === post.category ? 1 : 0) }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, Math.ceil(n / 2))
+    .map(x => x.p)
+  const ring = postsIn(post.category)
+  const at = ring.findIndex(p => p.slug === post.slug)
+  const next = [...ring.slice(at + 1), ...ring.slice(0, at)].filter(p => !similar.includes(p))
+  return [...similar, ...next, ...getAllPosts().filter(p => p.slug !== post.slug && !similar.includes(p) && !next.includes(p))].slice(0, n)
 }
 
 export const formatDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })

@@ -4,6 +4,12 @@ import Link from 'next/link'
 import { HeroArt } from '@/components/LineArt'
 import JsonLd from '@/components/JsonLd'
 import { faqLd } from '@/lib/seo'
+import ConversionChart from '@/components/resources/ConversionChart'
+
+const CHART = [1, 5, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000].map(kw => {
+  const size = nextStandardKva(kw / 0.8)
+  return [`${fmt(kw)} kW`, ...[0.8, 0.85, 0.9, 0.95, 1].map(pf => `${fmt(kw / pf, 1)} kVA`), size ? `${fmt(size, 1)} kVA` : 'Custom']
+})
 import { parseRatio, nextStandardKva, fmt } from '@/lib/calc'
 
 export default function KwKvaCalculatorPage() {
@@ -47,6 +53,8 @@ export default function KwKvaCalculatorPage() {
   function reset() { setKw(''); setPf(''); setKva(''); setResult(null); setError('') }
 
   const faqs = [
+    { q: 'How many kVA is 100 kW?', a: '125 kVA at 0.8 power factor, 111.1 kVA at 0.9 and 100 kVA at unity. Divide kW by the power factor: 100 ÷ 0.8 = 125.' },
+    { q: 'How do I convert kVA to kW?', a: 'Multiply by the power factor: kW = kVA × PF. A 500 kVA generator or transformer supplying a 0.8 power factor load delivers 400 kW.' },
     { q: 'What is the difference between kW and kVA?', a: 'kW (kilowatts) measures real power — the actual energy consumed and converted to work or heat. kVA (kilovolt-amperes) measures apparent power — the total electrical power supplied, including both real and reactive components. The ratio between them is the power factor: kW = kVA × PF.' },
     { q: 'What is power factor and what is a typical value?', a: 'Power factor (PF) is a dimensionless number between 0 and 1 (or 0% to 100%) expressing the efficiency with which electrical power is converted to useful work. PF = 1.0 (100%) means all supplied power is real power. Motors, transformers, and inductive loads have lagging power factors, typically 0.80 to 0.95. Capacitive loads lead. Unity (1.0) is ideal.' },
     { q: 'Why do I need to know kVA when sizing a transformer?', a: 'Transformers are rated in kVA (apparent power), not kW (real power). This is because transformer losses and heating depend on the total current flowing through the windings, regardless of whether the load is absorbing real or reactive power. To correctly size a transformer, you must convert your kW load to kVA using the load\'s power factor.' },
@@ -81,7 +89,7 @@ export default function KwKvaCalculatorPage() {
             <br /><em>Converter</em>
           </h1>
           <p className="lead mt-4" style={{ maxWidth: '520px' }}>
-            Convert between real power (kW), apparent power (kVA), and power factor. Enter any two values to calculate the third — essential for correctly sizing transformers to your load.
+            <strong>kVA = kW ÷ power factor</strong>, so 100 kW at 0.8 power factor is 125 kVA. Enter any two values to find the third, or use the <a href="#kw-kva-chart" style={{ color: '#fff', textDecoration: 'underline' }}>conversion chart</a>.
           </p>
         </div>
       </div>
@@ -254,7 +262,16 @@ export default function KwKvaCalculatorPage() {
         </div>
       </div>
 
-      {/* CTA */}
+      <ConversionChart
+        id="kw-kva-chart"
+        label="Conversion Chart"
+        title="kW to kVA chart, 1 to 2,000 kW"
+        answer={<>Find your load in kW and read across to its power factor. If you don’t know the power factor, use the <strong>0.8 column</strong>: it gives the largest kVA and is the usual rating basis for generators.</>}
+        columns={['Load', 'PF 0.80', 'PF 0.85', 'PF 0.90', 'PF 0.95', 'PF 1.00', 'Next transformer size (0.80 PF)']}
+        rows={CHART}
+        note={<>The last column has no growth margin. For motors, use the <Link href="/resources/hp-kva-calculator">HP to kVA calculator</Link>, which also allows for efficiency. The difference between the two units is explained in <Link href="/blog/kva-vs-kw">kVA vs kW</Link>.</>}
+      />
+
       <div className="cta-band">
         <div className="container">
           <div className="cta-band-inner">

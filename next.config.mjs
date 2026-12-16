@@ -4,6 +4,8 @@ const nextConfig = {
   devIndicators: false,
   async redirects() {
     return [
+      // One address for search engines: www → the main domain. /api is left alone so webhooks and form posts never redirect.
+      { source: '/:path((?!api/).*)', has: [{ type: 'host', value: 'www.candron.com' }], destination: 'https://candron.com/:path', permanent: true },
       { source: '/products/transformers/substation/polemount', destination: '/products/transformers/polemount/single-phase', permanent: true },
       { source: '/products/switchgear/low-voltage', destination: '/products/lv-switchgear', permanent: true },
       { source: '/products/junction-box-splitters', destination: '/products', permanent: true },

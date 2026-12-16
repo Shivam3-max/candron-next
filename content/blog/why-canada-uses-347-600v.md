@@ -5,7 +5,7 @@ description: Why Canadian commercial and industrial buildings use 347/600 V inst
 date: 2026-12-09
 category: codes-standards
 keywords: why does Canada use 600V, why does Canada use 347V, is Canada 600V or 480V, what does 347/600 mean, 347/600 volt system, 600V vs 480V, 575V motor, 347V lighting Canada
-related: 600V to 480V transformers | /blog/600v-to-480v-transformer; 600V to 208V transformer guide | /blog/600v-to-208v-transformer; 208V vs 240V | /blog/208v-vs-240v; Delta vs wye transformers | /blog/delta-vs-wye-transformer
+related: 600V to 480V transformers | /blog/600v-to-480v-transformer; 600V to 208V transformer guide | /blog/600v-to-208v-transformer; 208V vs 240V | /blog/208v-vs-240v; Delta vs wye transformers | /blog/delta-vs-wye-transformer; Stock sizes and prices | /inventory
 cta: Browse 600V dry-type transformers | /products/transformers/dry-type-lv/standard
 ---
 

@@ -339,3 +339,26 @@
   /* keep the round back-to-top button above the bar instead of over its quote button */
   body:has(.pd-mobilebar) .back-to-top { bottom: calc(6rem + env(safe-area-inset-bottom)); }
 }
+
+/* Full stock list (components/inventory/StockIndex.tsx) and sibling links on item pages */
+.si-wrap { scroll-margin-top: 90px; }
+.si-lead { max-width: 640px; margin: .75rem 0 2rem; color: var(--gray); }
+.si-block { margin-bottom: 2.5rem; }
+.si-block h3, .si-lists h3 { font-size: 1.125rem; margin-bottom: .75rem; color: var(--navy); }
+.si-scroll { overflow-x: auto; border: 1px solid #E8ECF5; border-radius: 12px; }
+.si-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.si-table th, .si-table td { padding: .6rem 1rem; text-align: left; border-bottom: 1px solid #E8ECF5; white-space: nowrap; }
+.si-table thead th { background: #F8FAFF; color: var(--navy); font-weight: 600; }
+.si-table tbody tr:last-child > * { border-bottom: 0; }
+.si-table tbody th { font-weight: 600; color: var(--navy); }
+.si-table a, .si-lists a, .pd-sibs a { color: var(--blue); text-decoration: none; }
+.si-table a:hover, .si-lists a:hover, .pd-sibs a:hover { text-decoration: underline; }
+.si-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2rem 3rem; }
+.si-lists ul { list-style: none; margin: 0; padding: 0; }
+.si-lists li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid #E8ECF5; }
+.si-lists li span { color: var(--gray); white-space: nowrap; }
+.pd-sibs { padding: 2.5rem 0; background: #fff; border-top: 1px solid #E8ECF5; }
+.pd-sibs .container { display: grid; gap: 1.75rem; }
+.pd-sibs h2 { font-size: 1.125rem; margin-bottom: .75rem; }
+.pd-sibs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.pd-sibs li a { display: block; padding: .45rem .85rem; border: 1px solid #E8ECF5; border-radius: 8px; background: #F8FAFF; }

@@ -13,7 +13,7 @@ export const generateStaticParams = () => getAllPosts().map(p => ({ slug: p.slug
 export async function generateMetadata({ params }: Props) {
   const p = getPost((await params).slug)
   if (!p) return {}
-  const meta = pageMeta({ title: p.seoTitle, description: p.description, path: `/blog/${p.slug}`, image: p.image })
+  const meta = pageMeta({ title: p.seoTitle, description: p.description, path: `/blog/${p.slug}`, image: p.image ?? `/og/blog/${p.slug}` })
   return {
     ...meta,
     keywords: p.keywords,
@@ -30,7 +30,7 @@ export default async function PostPage({ params }: Props) {
     <>
       <JsonLd data={[
         breadcrumbLd([{ name: 'Blog', href: '/blog' }, { name: cat.name, href: `/blog/category/${cat.slug}` }, { name: p.title, href: path }]),
-        articleLd({ title: p.title, description: p.description, path, published: p.date, updated: p.updated, image: p.image, keywords: p.keywords }),
+        articleLd({ title: p.title, description: p.description, path, published: p.date, updated: p.updated, image: p.image ?? `/og/blog/${p.slug}`, keywords: p.keywords }),
         ...(p.faqs.length ? [faqLd(p.faqs)] : []),
       ]} />
       <section className="page-hero bp-hero">

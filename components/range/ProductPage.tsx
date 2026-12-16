@@ -6,7 +6,7 @@ import RangeNav from '@/components/range/RangeNav'
 import JsonLd from '@/components/JsonLd'
 import RelatedArticles from '@/components/blog/RelatedArticles'
 import { familyOf, productHref, resolve, type RangeDef, type RangeProduct } from '@/lib/ranges/core'
-import { breadcrumbLd, faqLd, pageMeta, productLd } from '@/lib/seo'
+import { breadcrumbLd, faqLd, pageMeta, productPageLd } from '@/lib/seo'
 import { sheetForRange } from '@/lib/datasheets'
 
 export function productMetadata(r: RangeDef, p: RangeProduct) {
@@ -53,7 +53,7 @@ export default function ProductPage({ r, p }: { r: RangeDef; p: RangeProduct }) 
     <>
       <JsonLd data={[
         breadcrumbLd(crumbs),
-        productLd({ name: p.name, description: p.meta.description, path: href, category: `${r.name} · ${fam.short}` }),
+        productPageLd({ name: p.name, description: p.meta.description, path: href, category: `${r.name} · ${fam.short}` }),
         ...(p.faqs.length ? [faqLd(p.faqs)] : []),
       ]} />
       <ProductTypePage

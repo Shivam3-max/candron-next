@@ -526,7 +526,7 @@ export default function HomePage() {
       </div>
       */}
 
-      <RelatedArticles fallback title="Latest guides from our engineers" />
+      <RelatedArticles fallback count={6} title="Latest guides from our engineers" />
 
       {/* CTA */}
       <div className="cta-band">

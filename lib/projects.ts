@@ -113,7 +113,7 @@ export const PROJECTS: Project[] = [
       'Outdoor enclosure configured for demanding Arctic weather',
     ],
     images: [
-      { src: '/images/projects/15kv-arctic-load-interrupter/15kv-arctic-load-interrupter-lineup.png', alt: 'Three-bay 15 kV 600 A fusible load-interrupter switchgear lineup with viewing windows and outdoor Type 3R enclosures' },
+      { src: '/images/projects/15kv-arctic-load-interrupter/15kv-arctic-load-interrupter-lineup.webp', alt: 'Three-bay 15 kV 600 A fusible load-interrupter switchgear lineup with viewing windows and outdoor Type 3R enclosures' },
       { src: '/images/projects/15kv-arctic-load-interrupter/15kv-type-3r-enclosure-interior.jpg', alt: 'Open 15 kV 600 A fusible load-interrupter switchgear compartment inside a Type 3R outdoor-rated enclosure' },
     ],
     cta: { label: 'Discuss an Arctic Switchgear Project', href: '/contact?product=15kv-arctic-load-interrupter' },
@@ -439,7 +439,7 @@ export const PROJECTS: Project[] = [
       'Breaker arrangement and internal construction engineered to project requirements',
     ],
     images: [
-      { src: '/images/projects/custom-panelboard/custom-panelboard.png', alt: 'Completed CANDRON custom panelboard in a grey floor-standing enclosure with multiple front-access circuit breakers' },
+      { src: '/images/projects/custom-panelboard/custom-panelboard.webp', alt: 'Completed CANDRON custom panelboard in a grey floor-standing enclosure with multiple front-access circuit breakers' },
     ],
     cta: { label: 'Discuss a Panelboard Project', href: '/contact?product=custom-panelboard' },
     product: { label: 'Remote Power Panels', href: '/products/remote-power-panels' },

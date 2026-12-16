@@ -5,7 +5,7 @@ description: How a load bank test works, why standby generators need one, resist
 date: 2026-10-29
 category: testing-maintenance
 keywords: load bank testing, generator load bank test, what is a load bank, resistive vs reactive load bank, wet stacking generator, load bank sizing, load bank test procedure
-related: Load banks | /products/load-banks; Portable load banks | /products/load-banks/ac/portable; Resistive-reactive load banks | /products/load-banks/ac/resistive-reactive; CSA C282 Generator Test Planner | /resources/generator-test-planner
+related: Load banks | /products/load-banks; Portable load banks | /products/load-banks/ac/portable; Resistive-reactive load banks | /products/load-banks/ac/resistive-reactive; Medium-voltage load banks | /products/load-banks/ac/containerized; CSA C282 Generator Test Planner | /resources/generator-test-planner
 cta: Explore load banks | /products/load-banks
 ---
 

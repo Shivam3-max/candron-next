@@ -1,19 +1,30 @@
 'use client'
 import { useState } from 'react'
-import { parseRatio, fmt } from '@/lib/calc'
+import { parseRatio, fmt, nextStandardKva } from '@/lib/calc'
 import Link from 'next/link'
 import { HeroArt } from '@/components/LineArt'
 import JsonLd from '@/components/JsonLd'
 import { faqLd } from '@/lib/seo'
+import ConversionChart from '@/components/resources/ConversionChart'
 
 const HP_TO_KW = 0.7457
+
+// Conversion chart at the calculator's default values: 90% efficiency, 0.85 power factor
+const CHART_HP = [1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 350, 400, 450, 500]
+const hpToKva = (hp: number) => (hp * HP_TO_KW) / (0.9 * 0.85)
+const ampsAt = (kva: number, v: number) => fmt((kva * 1000) / (Math.sqrt(3) * v), 1)
+const CHART = CHART_HP.map(hp => {
+  const kva = hpToKva(hp)
+  const size = nextStandardKva(kva * 1.25)
+  return [`${fmt(hp, 1)} HP`, `${fmt((hp * HP_TO_KW) / 0.9, 1)} kW`, `${fmt(kva, kva < 10 ? 2 : 1)} kVA`, `${ampsAt(kva, 600)} A`, `${ampsAt(kva, 480)} A`, `${ampsAt(kva, 208)} A`, size ? `${fmt(size, 1)} kVA` : 'Custom']
+})
 
 export default function HpKvaCalculatorPage() {
   const [hp, setHp] = useState('')
   const [kva, setKva] = useState('')
   const [efficiency, setEfficiency] = useState('90')
   const [pf, setPf] = useState('0.85')
-  const [result, setResult] = useState<{ kw: string; kva: string; amps600: string; amps480: string; amps208: string } | null>(null)
+  const [result, setResult] = useState<{ hp: string; kw: string; kva: string; amps600: string; amps480: string; amps208: string } | null>(null)
   const [error, setError] = useState('')
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
@@ -39,6 +50,7 @@ export default function HpKvaCalculatorPage() {
       kwResult = kvaResult * pfVal
     }
     setResult({
+      hp: fmt(hasHp ? hpVal : (kwResult * eta) / HP_TO_KW, 1),
       kw: fmt(kwResult),
       kva: fmt(kvaResult),
       amps600: fmt((kvaResult * 1000) / (Math.sqrt(3) * 600), 1),
@@ -50,7 +62,10 @@ export default function HpKvaCalculatorPage() {
   function reset() { setHp(''); setKva(''); setResult(null); setError('') }
 
   const faqs = [
-    { q: 'Why does motor horsepower not equal kVA directly?', a: 'HP is a unit of mechanical output power. To find the electrical power drawn, you must account for motor efficiency (heat loss in the motor) and power factor (reactive vs real power). A typical 90% efficient motor at 0.85 PF requires about 0.976 kVA per horsepower.' },
+    { q: 'How many kVA is 1 HP?', a: 'About 0.975 kVA, for a motor at 90% efficiency and 0.85 power factor: 0.7457 ÷ (0.90 × 0.85) = 0.975. Small motors are less efficient and have a lower power factor, so a 1 HP motor can draw noticeably more than this. Use the nameplate values when you have them.' },
+    { q: 'What is the formula for HP to kVA for a 3-phase motor?', a: 'kVA = (HP × 0.7457) ÷ (efficiency × power factor). The same formula works for single-phase and three-phase motors, because it is about power, not phases. Phases matter when you turn kVA into amps: for three-phase, amps = kVA × 1,000 ÷ (1.732 × volts).' },
+    { q: 'How many HP is 100 kVA?', a: 'A 100 kVA supply can carry about 103 HP of running motor load at 90% efficiency and 0.85 power factor: HP = kVA × power factor × efficiency ÷ 0.7457. Leave room for starting and growth, so a 100 kVA supply is usually matched to 75–80 HP of motors.' },
+    { q: 'Why does motor horsepower not equal kVA directly?', a: 'HP is a unit of mechanical output power. To find the electrical power drawn, you must account for motor efficiency (heat loss in the motor) and power factor (reactive vs real power). A typical 90% efficient motor at 0.85 PF requires about 0.975 kVA per horsepower.' },
     { q: 'What efficiency and power factor should I use?', a: 'For NEMA Premium Efficiency motors, efficiency ranges from 88% (small motors) to 96% (large motors). Power factor is typically 0.82–0.90 at full load and drops significantly at partial loads. Check the motor nameplate or use 90% efficiency and 0.85 PF as conservative estimates.' },
     { q: 'How do I size a transformer for a motor?', a: 'Calculate the motor kVA, then size the transformer to at least 125% of that value (divide kVA by 0.8) to allow for motor starting inrush current, which can be 6–8× full-load current for direct-on-line starts. For VFD applications, the starting surge is eliminated and a smaller transformer may be acceptable.' },
     { q: 'Can I run multiple motors on one transformer?', a: 'Yes — add the kVA of all running motors, plus typically 1–1.5× the largest motor kVA for starting the largest motor at the same time as the others are running. This is called the "largest motor starting" scenario. Use our kVA Calculator for the final transformer sizing.' },
@@ -73,7 +88,7 @@ export default function HpKvaCalculatorPage() {
             <br /><em>Calculator</em>
           </h1>
           <p className="lead mt-4" style={{ maxWidth: '520px' }}>
-            Convert motor horsepower to transformer kVA. Accounts for motor efficiency and power factor to give you the true electrical demand.
+            <strong>1 HP is about 0.975 kVA</strong> for a motor at 90% efficiency and 0.85 power factor. Enter your motor’s values below, or use the <a href="#hp-kva-chart" style={{ color: '#fff', textDecoration: 'underline' }}>1–500 HP chart</a>.
           </p>
         </div>
       </div>
@@ -186,6 +201,11 @@ export default function HpKvaCalculatorPage() {
 
                 {result && (
                   <div className="bg-navy rounded-[14px] p-6">
+                    <div className="text-center mb-4 pb-4 border-b border-white/[.1]">
+                      <div className="font-mono text-[.8125rem] tracking-[.22em] text-white/[.68] uppercase mb-1">Motor Load</div>
+                      <div className="font-display font-black text-[1.89rem] text-white leading-none">{result.hp}</div>
+                      <div className="font-mono text-[1rem] text-blue/80 mt-[.3rem]">HP</div>
+                    </div>
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div className="text-center">
                         <div className="font-mono text-[.8125rem] tracking-[.22em] text-white/[.68] uppercase mb-1">Real Power</div>
@@ -239,6 +259,21 @@ export default function HpKvaCalculatorPage() {
           </div>
         </div>
       </div>
+
+      <ConversionChart
+        id="hp-kva-chart"
+        label="Conversion Chart"
+        title="HP to kVA chart, 1 to 500 HP"
+        answer={<>Multiply horsepower by <strong>0.975</strong> to get kVA at 90% efficiency and 0.85 power factor. The last column is the next standard three-phase transformer size after adding 25% for starting and growth.</>}
+        columns={['Motor', 'Input power', 'Running kVA', 'Amps at 600 V', 'Amps at 480 V', 'Amps at 208 V', 'Transformer size']}
+        rows={CHART}
+        note={<>Calculated values for estimating. Motors below about 5 HP have lower efficiency and power factor, so their real kVA is higher. Size conductors and protection from the motor tables in the Canadian Electrical Code and the nameplate, not from this chart. For large motors started across the line, check the <Link href="/blog/motor-starting-transformer-voltage-dip">voltage dip at start</Link>.</>}
+        examples={[
+          { q: 'Example: 50 HP to kVA', a: <>50 × 0.7457 = 37.3 kW at the shaft. Divide by 0.90 efficiency for 41.4 kW of input, then by 0.85 power factor for <strong>48.7 kVA</strong>. With 25% added that is 60.9 kVA, so the next standard size is a <Link href="/inventory#stock">75 kVA transformer</Link>.</> },
+          { q: 'Example: 100 HP to kVA', a: <>100 × 0.7457 ÷ (0.90 × 0.85) = <strong>97.5 kVA</strong>, or about 94 A at 600 V. With 25% added that is 121.8 kVA, so the next standard size is 150 kVA.</> },
+          { q: 'kVA back to HP', a: <>HP = kVA × power factor × efficiency ÷ 0.7457. A 75 kVA transformer can carry about <strong>77 HP</strong> of running motors with no margin left, or about 60 HP with 25% kept in reserve.</> },
+        ]}
+      />
 
       <div className="cta-band">
         <div className="container">
