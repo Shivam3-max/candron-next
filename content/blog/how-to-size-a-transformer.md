@@ -5,7 +5,7 @@ description: A step-by-step guide to transformer sizing for Canadian projects â€
 date: 2026-10-29
 category: transformers
 keywords: how to size a transformer, transformer kVA calculation, transformer sizing, three phase transformer kVA formula, 600V transformer sizing, standard transformer sizes
-related: Transformer kVA Calculator | /resources/kva-calculator; HP to kVA Calculator | /resources/hp-kva-calculator; Dry-type transformers | /products/transformers/dry-type; Padmount transformers | /products/transformers/padmount
+related: Transformer kVA Calculator | /resources/kva-calculator; HP to kVA Calculator | /resources/hp-kva-calculator; Dry-type transformers | /products/transformers/dry-type; Padmount transformers | /products/transformers/padmount; Stock sizes and prices | /inventory
 cta: Size it with the kVA calculator | /resources/kva-calculator
 ---
 

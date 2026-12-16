@@ -5,7 +5,7 @@ description: How to choose a 600 V to 208Y/120 V dry-type transformer in Canada,
 date: 2026-12-06
 category: transformers
 keywords: 600V to 208V transformer, 600 to 120/208 transformer, 600V to 208Y/120 transformer, 75 kVA transformer 600V 208V, 600 volt transformer, 347/600 to 120/208, dry type transformer 600V, step down transformer 600V
-related: Transformer full-load current chart | /blog/transformer-full-load-current-chart; How to size a transformer | /blog/how-to-size-a-transformer; K-factor transformers explained | /blog/k-factor-transformers-explained; 600V to 480V transformers | /blog/600v-to-480v-transformer
+related: Transformer full-load current chart | /blog/transformer-full-load-current-chart; How to size a transformer | /blog/how-to-size-a-transformer; K-factor transformers explained | /blog/k-factor-transformers-explained; 600V to 480V transformers | /blog/600v-to-480v-transformer; Stock sizes and prices | /inventory
 cta: See 600V dry-type transformers in stock | /inventory
 ---
 

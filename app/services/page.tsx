@@ -119,7 +119,7 @@ export default function ElectricalEngineeringServicesPage() {
             </div>
             <div className="grid grid-cols-2 gap-4 rv-r max-sm:grid-cols-1">
               <figure className="relative min-h-[510px] max-sm:min-h-[340px] overflow-hidden rounded-[16px] border border-white/15 bg-[#CBECEF]">
-                <Image src="/images/projects/panelboard-design-stage/panelboard-design-stage.png" alt="Detailed engineering model of a custom panelboard before order release" fill className="object-contain p-4" sizes="(max-width:640px) 100vw, 28vw" />
+                <Image src="/images/projects/panelboard-design-stage/panelboard-design-stage.webp" alt="Detailed engineering model of a custom panelboard before order release" fill className="object-contain p-4" sizes="(max-width:640px) 100vw, 28vw" />
                 <figcaption className="absolute left-4 bottom-4 rounded-full bg-navy/85 px-3 py-2 font-mono text-[.8125rem] font-bold uppercase tracking-[.08em] text-white">Engineering Model</figcaption>
               </figure>
               <figure className="relative min-h-[510px] max-sm:min-h-[340px] overflow-hidden rounded-[16px] border border-white/15 bg-white/[.04]">

@@ -13,6 +13,7 @@ export default function RangeNav({ r, current }: { r: RangeDef; current?: string
           </div>
           <div className="dt-range-links">
             <Link href={`${r.hubHref}#finder`} className="btn btn-outline-blue">Help me choose</Link>
+            {r.id !== 'loadbanks' && <Link href="/inventory#stock" className="btn btn-outline-blue">Stock & prices</Link>}
             {r.guide && <Link href={r.guide.href} className="btn btn-outline-blue">{r.guide.label}</Link>}
           </div>
         </div>

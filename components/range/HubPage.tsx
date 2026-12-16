@@ -198,7 +198,7 @@ export default function HubPage({ r }: { r: RangeDef }) {
           </div>
         </div>
       </div>
-      <RelatedArticles path={r.hubHref} title={`${r.name} guides`} />
+      <RelatedArticles path={r.hubHref} title={`${r.name} guides`} count={6} />
     </>
   )
 }

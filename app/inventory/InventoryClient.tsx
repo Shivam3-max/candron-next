@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import ProductCard, { type CardProduct } from '@/components/inventory/ProductCard'
 import { PHONE } from '@/lib/inventory'
@@ -24,11 +24,15 @@ const SORTS = [
 
 const PAGE_SIZE = 12
 
-export default function InventoryClient() {
-  const [products, setProducts] = useState<CardProduct[]>([])
-  const [filters, setFilters] = useState<Filters>({})
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
+/** The first page, rendered on the server so the listings are in the HTML. null = fetch on mount. */
+type Initial = { products: CardProduct[]; filters: Filters; total: number } | null
+
+export default function InventoryClient({ initial = null }: { initial?: Initial }) {
+  const [products, setProducts] = useState<CardProduct[]>(initial?.products ?? [])
+  const [filters, setFilters] = useState<Filters>(initial?.filters ?? {})
+  const [total, setTotal] = useState(initial?.total ?? 0)
+  const [loading, setLoading] = useState(!initial)
+  const skipFirst = useRef(Boolean(initial))
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('featured')
@@ -66,6 +70,7 @@ export default function InventoryClient() {
   }, [params])
 
   useEffect(() => {
+    if (skipFirst.current) { skipFirst.current = false; return }
     const t = setTimeout(load, query ? 250 : 0)
     return () => clearTimeout(t)
   }, [load, query])

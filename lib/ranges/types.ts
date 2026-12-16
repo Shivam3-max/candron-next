@@ -62,6 +62,8 @@ export interface RangeFamily {
   art: Art
   /** Bullets for the family hero: what the family covers */
   points: string[]
+  /** Optional questions shown on the family page */
+  faqs?: FAQ[]
   meta: { title: string; description: string }
 }
 

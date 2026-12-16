@@ -15,6 +15,18 @@ const rangeUrls = (r: RangeDef) => [r.hubHref, ...r.families.map(f => f.href), .
 /** Date the static pages last changed meaningfully. Bump it when site-wide content changes. */
 const SITE_UPDATED = new Date('2026-10-29')
 
+/** Pages changed since SITE_UPDATED, so search engines recheck only what is new. */
+const PAGE_UPDATED: Record<string, string> = {
+  '/inventory': '2026-12-17',
+  '/resources/hp-kva-calculator': '2026-12-17',
+  '/resources/kw-kva-calculator': '2026-12-17',
+  '/resources/fault-current-calculator': '2026-12-17',
+  '/products/load-banks/ac': '2026-12-17',
+  '/products/load-banks/ac/stationary': '2026-12-17',
+  '/products/load-banks/ac/resistive-reactive': '2026-12-17',
+  '/products/load-banks/ac/containerized': '2026-12-17',
+}
+
 /** Active inventory items, when the database is reachable at build or request time. */
 async function inventoryUrls(): Promise<{ slug: string; updated_at: Date }[]> {
   if (!isDatabaseConfigured()) return []
@@ -89,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = getAllPosts()
   const pages: MetadataRoute.Sitemap = [...new Set(routes)].map(route => ({
     url: `${baseUrl}${route}`,
-    lastModified: route === '/blog' && posts[0] ? new Date(posts[0].updated ?? posts[0].date) : SITE_UPDATED,
+    lastModified: route === '/blog' && posts[0] ? new Date(posts[0].updated ?? posts[0].date) : PAGE_UPDATED[route] ? new Date(PAGE_UPDATED[route]) : SITE_UPDATED,
     changeFrequency: route === '' || route === '/inventory' || route === '/blog' ? 'weekly' : 'monthly',
     priority: priorityOf(route),
   }))

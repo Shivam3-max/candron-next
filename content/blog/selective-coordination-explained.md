@@ -1,11 +1,12 @@
 ---
 title: Selective Coordination Explained: How to Make Only the Nearest Breaker Trip
-seoTitle: Selective Coordination Explained
+seoTitle: Selective Coordination of Breakers and Fuses Explained
 description: What selective coordination is, how curves, fuse ratios, short-time delay and zone-selective interlocking achieve it, and how it trades off with arc flash.
 date: 2026-11-22
+updated: 2026-12-17
 category: codes-standards
 keywords: selective coordination, protective device coordination study, time current curve, breaker coordination, fuse selectivity ratio, zone selective interlocking, coordination study Canada
-related: Fault-current calculator | /resources/fault-current-calculator; Switchboards | /products/switchboards; Low-voltage switchgear | /products/lv-switchgear; Arc flash and CSA Z462 | /blog/arc-flash-csa-z462
+related: Fault-current calculator | /resources/fault-current-calculator; Switchboards | /products/switchboards; Low-voltage switchgear | /products/lv-switchgear; Arc flash and CSA Z462 | /blog/arc-flash-csa-z462; Ground-fault protection | /blog/ground-fault-protection-services-canada
 cta: Calculate available fault current | /resources/fault-current-calculator
 ---
 
@@ -60,6 +61,32 @@ Fault levels come from the transformer size, %Z and cable lengths; you can estim
 ## Where selective coordination is required
 
 In the US, the NEC makes selective coordination mandatory for emergency systems, legally required standby systems, elevator circuits and critical branches in health care. In Canada, the requirement usually enters a project through **CSA Z32** (essential electrical systems in health care facilities), the consultant's specification, the owner's standards (common for data centres and utilities) and the authority having jurisdiction. Check the edition of the CEC and CSA standards your province enforces, and the project specification, before deciding the level of selectivity required.
+
+## Can a series-rated system be selectively coordinated?
+
+**Generally no.** A series rating works because the upstream device opens, alone or together with the downstream one, to help clear a high fault. Selective coordination needs the upstream device to stay closed. The two goals pull in opposite directions.
+
+| | Series-rated | Fully rated and coordinated |
+|---|---|---|
+| Downstream breaker interrupting rating | Can be lower than the available fault current | At or above the available fault current |
+| What opens on a high fault | Upstream device, often with the downstream one | Only the downstream device |
+| Outage | Everything below the upstream device | One circuit |
+| First cost | Lower | Higher |
+| Good fit | Small, non-critical panels | Emergency, health care, data centres, process loads |
+
+If the project calls for selective coordination, specify **fully rated** equipment from the start.
+
+## Ground-fault protection and coordination
+
+Ground-fault protection can break coordination even when the phase curves look perfect. A main breaker's ground-fault element is set far below its phase pickup. If a branch fault goes to ground, the main's ground-fault element may see it and trip before a large feeder breaker or fuse clears it.
+
+How serious this is depends on the type and size of the devices below the main. Small branch breakers usually clear quickly enough. Large feeders often do not. The usual fixes are:
+
+- Add ground-fault protection on the feeders, and set the main higher and slower.
+- Use zone-selective interlocking on the ground-fault elements.
+- Plot the ground-fault curves on the same time-current chart as the phase curves.
+
+More in our guide to [ground-fault protection on large services](/blog/ground-fault-protection-services-canada).
 
 ## The trade-off with arc flash
 

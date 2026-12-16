@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import JsonLd from '@/components/JsonLd'
+import { getStockLinks, volts } from '@/lib/catalog'
 import { getPublicProduct } from '@/lib/db'
 import { artFor, CONDITION_NOTE, PHONE, type SpecRow } from '@/lib/inventory'
-import { availability, paragraphs, priceLabel, ratingText, withVolumePrice } from '@/lib/inventory-format'
+import { availability, money, paragraphs, priceLabel, ratingText, withVolumePrice } from '@/lib/inventory-format'
+import { SITE, breadcrumbLd, pageMeta, productPageLd } from '@/lib/seo'
 import ProductGallery from '@/components/inventory/ProductGallery'
 import QuoteForm from '@/components/inventory/QuoteForm'
 import CopyCode from '@/components/inventory/CopyCode'
@@ -22,12 +25,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const result = await getPublicProduct(slug)
   if (!result) return { title: 'Inventory item not found' }
   const { product } = result
-  return {
-    title: `${product.name} · ${product.sku}`,
-    description: product.short_description || `${product.name} in stock at CANDRON, Toronto.`,
-    alternates: { canonical: `/inventory/${product.slug}` },
-    openGraph: { title: product.name, description: product.short_description, images: product.images.slice(0, 1) },
-  }
+  // The delta sign is noise in a search result; the item code stays on the page
+  const name = product.name.replace(/\s*Δ/g, '')
+  const inStock = product.stock_quantity > 0 && product.status === 'Available'
+  const facts = [
+    `${product.condition_name} ${name}`,
+    product.show_price && product.price_min !== null ? `${money(product.price_min, product.currency)} ${product.currency}` : '',
+    inStock ? 'in stock' : '',
+  ].filter(Boolean).join(', ')
+  return pageMeta({ title: name, description: `${facts}. ${product.short_description}`, path: `/inventory/${product.slug}`, image: product.images[0] })
+}
+
+/** Range page and guide that explain each stock category. */
+const LEARN_MORE: Record<string, { label: string; href: string }[]> = {
+  'Dry-Type Transformer (LV)': [{ label: 'Dry-type transformer range', href: '/products/transformers/dry-type-lv' }, { label: 'How to size a transformer', href: '/blog/how-to-size-a-transformer' }],
+  'Dry-Type Transformer (MV)': [{ label: 'Medium-voltage dry-type range', href: '/products/transformers/dry-type-mv' }],
+  'Padmount Transformer': [{ label: 'Padmount transformer range', href: '/products/transformers/padmount' }],
+  'Substation Transformer': [{ label: 'Substation transformer range', href: '/products/transformers/substation' }],
+  'MV Switchgear': [{ label: 'Medium-voltage switchgear range', href: '/products/switchgear' }],
+  'LV Switchgear': [{ label: 'Low-voltage switchgear range', href: '/products/lv-switchgear' }],
+  Switchboard: [{ label: 'Switchboard range', href: '/products/switchboards' }],
+  Panelboard: [{ label: 'Switchboard range', href: '/products/switchboards' }],
 }
 
 export default async function InventoryProductPage({ params }: Props) {
@@ -39,6 +57,10 @@ export default async function InventoryProductPage({ params }: Props) {
   const rule = volumeRule(settings)
   const p = withVolumePrice(result.product, rule)
   const related = result.related.map(r => withVolumePrice(r, rule))
+  const siblings = (await getStockLinks(p.category)).filter(s => s.slug !== p.slug && s.kva !== null && s.output_voltage)
+  const otherSizes = siblings.filter(s => s.input_voltage === p.input_voltage && s.output_voltage === p.output_voltage)
+  const otherVoltages = siblings.filter(s => s.kva === p.kva && !(s.input_voltage === p.input_voltage && s.output_voltage === p.output_voltage))
+  const learn = LEARN_MORE[p.category] ?? []
 
   const avail = availability(p)
   // "Buy online" only when the shop is switched on and this listing is priced, in stock and set to Buy online.
@@ -96,27 +118,29 @@ export default async function InventoryProductPage({ params }: Props) {
     ['quote', 'Request a quote'],
   ] as [string, string][]
 
-  const structuredData = {
+  const path = `/inventory/${p.slug}`
+  const priced = p.show_price && p.price_min !== null
+  const structuredData = !priced ? productPageLd({ name: p.name, description: p.short_description, path, category: p.category, image: p.images[0] }) : {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: p.name,
     sku: p.sku,
     category: p.category,
     description: p.short_description,
+    url: `${SITE}${path}`,
+    ...(p.images.length ? { image: p.images.map(i => `${SITE}${i}`) } : {}),
     ...(p.manufacturer ? { brand: { '@type': 'Brand', name: p.manufacturer } } : {}),
     itemCondition: `https://schema.org/${p.condition_name === 'Used' ? 'UsedCondition' : p.condition_name === 'Remanufactured' ? 'RefurbishedCondition' : 'NewCondition'}`,
-    ...(p.show_price && p.price_min !== null ? {
-      offers: {
-        '@type': 'Offer', priceCurrency: p.currency, price: p.price_min, url: `https://candron.com/inventory/${p.slug}`,
-        availability: `https://schema.org/${p.stock_quantity > 0 && p.status === 'Available' ? 'InStock' : 'PreOrder'}`,
-        ...(returnPolicy && { hasMerchantReturnPolicy: returnPolicy }),
-      },
-    } : {}),
+    offers: {
+      '@type': 'Offer', priceCurrency: p.currency, price: p.price_min, url: `${SITE}${path}`,
+      availability: `https://schema.org/${p.stock_quantity > 0 && p.status === 'Available' ? 'InStock' : 'PreOrder'}`,
+      ...(returnPolicy && { hasMerchantReturnPolicy: returnPolicy }),
+    },
   }
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <JsonLd data={[breadcrumbLd([{ name: 'Inventory', href: '/inventory' }, { name: p.name, href: path }]), structuredData]} />
 
       <div className="pd-crumbs">
         <div className="container pd-crumbs-inner">
@@ -265,6 +289,31 @@ export default async function InventoryProductPage({ params }: Props) {
           </aside>
         </div>
       </div>
+
+      {(otherSizes.length > 0 || otherVoltages.length > 0 || learn.length > 0) && (
+        <section className="pd-sibs">
+          <div className="container">
+            {otherSizes.length > 0 && (
+              <div>
+                <h2>Other sizes, {volts(p.input_voltage)} to {volts(p.output_voltage)}</h2>
+                <ul>{otherSizes.map(s => <li key={s.slug}><Link href={`/inventory/${s.slug}`}>{ratingText(s.kva, 'kVA')}</Link></li>)}</ul>
+              </div>
+            )}
+            {otherVoltages.length > 0 && (
+              <div>
+                <h2>{ratingText(p.kva, p.rating_unit)} in other voltages</h2>
+                <ul>{otherVoltages.map(s => <li key={s.slug}><Link href={`/inventory/${s.slug}`}>{volts(s.input_voltage)} to {volts(s.output_voltage)}</Link></li>)}</ul>
+              </div>
+            )}
+            {learn.length > 0 && (
+              <div>
+                <h2>Learn more</h2>
+                <ul>{[...learn, { label: 'Full stock list', href: '/inventory#stock' }].map(l => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="pd-related">

@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { HeroArt } from '@/components/LineArt'
 import JsonLd from '@/components/JsonLd'
 import { faqLd } from '@/lib/seo'
+import { fmt } from '@/lib/calc'
+import ConversionChart from '@/components/resources/ConversionChart'
 
 const SQRT3 = 1.7320508
 
@@ -11,6 +13,11 @@ function calcAFC(phase: '1' | '3', kva: number, secV: number, iz: number): numbe
   if (phase === '1') return ((kva * 1000) / secV) / (iz / 100)
   return ((kva * 1000) / (SQRT3 * secV)) / (iz / 100)
 }
+
+// Chart at 5 %Z so any other impedance is a simple scale: multiply by 5 ÷ %Z
+const CHART = [75, 112.5, 150, 225, 300, 500, 750, 1000, 1500, 2000, 2500, 3000].map(kva => [
+  `${fmt(kva, 1)} kVA`, ...[208, 480, 600].map(v => `${fmt(calcAFC('3', kva, v, 5) / 1000, 1)} kA`),
+])
 
 export default function FaultCurrentCalculatorPage() {
   const [phase, setPhase] = useState<'1' | '3'>('3')
@@ -34,6 +41,7 @@ export default function FaultCurrentCalculatorPage() {
   function reset() { setKva(''); setSecV(''); setIz(''); setResult(null); setError('') }
 
   const faqs = [
+    { q: 'How do you calculate transformer fault current?', a: 'Divide the full-load secondary current by the per-unit impedance. For a 1,000 kVA, 600 V three-phase transformer at 5% impedance: full-load current is 1,000,000 ÷ (1.732 × 600) = 962 A, and 962 ÷ 0.05 = 19,245 A, or about 19.2 kA.' },
     { q: 'What is Available Fault Current (AFC)?', a: 'Available Fault Current (also called Available Short-Circuit Current or ASCC) is the maximum current that can flow in a circuit if a bolted three-phase or single-phase fault occurs at the transformer secondary terminals. It is used to verify that downstream protective devices and equipment have adequate interrupting ratings for the installation.' },
     { q: 'What is % impedance and where do I find it?', a: 'Percent impedance (% Z or IZ) is a characteristic of the transformer that limits fault current. It is found on the transformer nameplate and in the manufacturer\'s data sheet. Standard impedance values for distribution transformers typically range from 1% to 6%. A higher % impedance limits fault current but increases voltage regulation under load.' },
     { q: 'Is this the actual fault current my equipment must handle?', a: 'The calculated value is the available fault current at the transformer secondary terminals assuming infinite available fault current on the primary (worst case). In practice, the utility supply impedance, cable impedance, and fuse resistance reduce the actual fault current seen by downstream equipment. Always consult a licensed engineer for protective device coordination and arc flash analysis.' },
@@ -63,7 +71,7 @@ export default function FaultCurrentCalculatorPage() {
             <br /><em>Calculator</em>
           </h1>
           <p className="lead mt-4" style={{ maxWidth: '520px' }}>
-            Calculate available short-circuit current at the transformer secondary terminals from kVA rating, secondary voltage, and percent impedance. Toggle between single-phase and three-phase.
+            <strong>Fault current = full-load current ÷ %Z.</strong> Enter the kVA, secondary voltage and percent impedance from the nameplate for single-phase or three-phase, or use the <a href="#fault-chart" style={{ color: '#fff', textDecoration: 'underline' }}>quick chart</a>.
           </p>
         </div>
       </div>
@@ -243,7 +251,16 @@ export default function FaultCurrentCalculatorPage() {
         </div>
       </div>
 
-      {/* CTA */}
+      <ConversionChart
+        id="fault-chart"
+        label="Quick Chart"
+        title="Transformer fault current chart at 5% impedance"
+        answer={<>Maximum three-phase fault current at the secondary terminals, assuming an unlimited supply on the primary. For any other impedance, <strong>multiply by 5 and divide by your %Z</strong>: at 4% the value is 1.25 times higher.</>}
+        columns={['Transformer', '208 V secondary', '480 V secondary', '600 V secondary']}
+        rows={CHART}
+        note={<>Real fault levels are lower once the utility source and cable lengths are included. Motors can add to them. See <Link href="/blog/available-fault-current-ontario">available fault current in Ontario</Link> for getting the utility figure, and <Link href="/blog/selective-coordination-explained">selective coordination</Link> for using the result.</>}
+      />
+
       <div className="cta-band">
         <div className="container">
           <div className="cta-band-inner">

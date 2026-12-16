@@ -413,3 +413,18 @@
   .res-calc-text p { line-height: 1.55; }
   .res-calc .res-tags, .res-calc .res-open { grid-column: 2; }
 }
+
+/* Reference charts under the calculators (components/resources/ConversionChart.tsx) */
+.rc-wrap { scroll-margin-top: 90px; }
+.rc-answer { max-width: 760px; margin: .75rem 0 1.75rem; color: var(--gray); }
+.rc-scroll { overflow-x: auto; border: 1px solid #E8ECF5; border-radius: 12px; }
+.rc-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.rc-table th, .rc-table td { padding: .55rem 1rem; text-align: left; border-bottom: 1px solid #E8ECF5; white-space: nowrap; }
+.rc-table thead th { background: #F8FAFF; color: var(--navy); font-weight: 600; }
+.rc-table tbody th { color: var(--navy); font-weight: 600; }
+.rc-table tbody tr:nth-child(even) > * { background: #FBFCFF; }
+.rc-table tbody tr:last-child > * { border-bottom: 0; }
+.rc-note { max-width: 760px; margin-top: 1rem; font-size: .9375rem; color: var(--gray); }
+.rc-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.75rem 2.5rem; margin-top: 2.5rem; }
+.rc-examples h3 { font-size: 1.125rem; margin-bottom: .5rem; }
+.rc-examples p { color: var(--gray); }
