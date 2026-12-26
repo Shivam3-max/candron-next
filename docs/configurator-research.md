@@ -86,7 +86,7 @@ The configurator only offers products and ratings CANDRON lists on candron.com: 
 |---|---|---|
 | LV dry-type: general purpose, shielded isolation, drive isolation, K-factor, harmonic-mitigating, auto, encapsulated, mini power centre, hazardous location | 3 – 1,000 kVA, 1.2 kV class; per-design limits | `lib/dry-type/products-lv.ts` |
 | MV dry-type: VPI, VPE, cast coil | 300 – 15,000 kVA, to 46 kV class | `lib/dry-type/products-mv.ts` |
-| Padmount: distribution and inverter step-up | 10 – 250 kVA 1φ, 45 – 10,000 kVA 3φ, to 34.5 kV | `lib/ranges/liquid.ts` |
+| Padmount: distribution and inverter step-up | 10 – 250 kVA 1φ, 25 – 10,000 kVA 3φ, to 34.5 kV | `lib/ranges/liquid.ts` |
 | Substation: unit substation and power | 300 kVA – 100 MVA, to 230 kV | `lib/ranges/liquid.ts` |
 | LV switchboards and switchgear | 100 – 6,000 A, 600 V | `lib/ranges/dist.ts` |
 | MV switchgear: metal-clad, arc-resistant, load-interrupter, pad-mounted, service entrance, metering | 2.4 – 38 kV, to 3,000 A | `lib/ranges/dist.ts` |
