@@ -80,7 +80,7 @@ export const DRY_LV: Family = {
     },
     {
       id: 'rating', t: 'Rating', h: 'Phase and rating',
-      lead: 'Standard ratings shown. Size from your load: the kVA calculator under Resources helps.',
+      lead: 'Pick a standard rating or type the size you need. The kVA calculator under Resources helps you size from the load.',
       fields: [
         {
           k: 'phase', l: 'Phase', kind: 'chips', req: true, def: '3',
@@ -96,6 +96,7 @@ export const DRY_LV: Family = {
             return kvaOpts(s.phase === '1' ? LV_1PH : LV_3PH, lim[0], lim[1],
               lo => `${lo ? 'Below' : 'Above'} the ${t?.l.toLowerCase() ?? 'standard'} range (${lim[0]} – ${lim[1]} kVA)`)
           },
+          custom: s => { const t = lvType(s), lim = (s.phase === '1' ? t?.p1 : t?.p3) ?? [3, 1000]; return { min: lim[0], max: lim[1], unit: 'kVA' } },
         },
         { k: 'freq', l: 'Frequency', kind: 'chips', def: '60', opts: FREQ },
       ],
@@ -280,7 +281,7 @@ export const DRY_MV: Family = {
   code: 'DTM',
   steps: [
     {
-      id: 'type', t: 'Construction', h: 'Which coil construction?',
+      id: 'type', t: 'Coil type', h: 'Which coil construction?',
       lead: 'All three use a 220 °C insulation system. The difference is how well the coils shrug off moisture, dust and short-circuit stress.',
       fields: [
         {
@@ -296,7 +297,11 @@ export const DRY_MV: Family = {
     {
       id: 'rating', t: 'Rating', h: 'Rating and cooling',
       fields: [
-        { k: 'kva', l: 'Self-cooled rating (AN)', kind: 'chips', req: true, opts: kvaOpts(MV_KVA, 300, 15000, () => '') },
+        {
+          k: 'kva', l: 'Self-cooled rating (AN)', kind: 'chips', req: true, opts: kvaOpts(MV_KVA, 300, 15000, () => ''),
+          help: 'Pick a standard rating or type any size from 300 to 15,000 kVA.',
+          custom: () => ({ min: 300, max: 15000, unit: 'kVA' }),
+        },
         {
           k: 'cool', l: 'Cooling', kind: 'tiles', def: 'an',
           opts: [

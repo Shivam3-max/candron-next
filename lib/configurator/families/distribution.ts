@@ -1,5 +1,5 @@
-import type { Derived, Family, Issue, Opt } from '../types'
-import { has } from '../util'
+import type { Derived, Family, Issue, Opt, Values } from '../types'
+import { amps, fla, has, kvaOpts } from '../util'
 
 /* Ratings and options follow lib/ranges/dist.ts and lib/ranges/loadbanks.ts. */
 
@@ -351,6 +351,11 @@ const EH_EQUIP: Opt[] = [
   { v: 'plc', l: 'Controls / PLC panels' }, { v: 'dc', l: 'DC system and battery charger' },
 ]
 
+const EH_KVA = [15, 30, 45, 75, 150, 300, 500, 750, 1000, 1500, 2000, 2500, 3000]
+const EH_LV: [string, string][] = [['600Y/347 V', '347/600 V, 3φ 4W'], ['480Y/277 V', '277/480 V, 3φ 4W'], ['208Y/120 V', '120/208 V, 3φ 4W'], ['600 V Δ', '600 V, 3φ 3W']]
+const ehLv = (s: Values) => ['swbd', 'mcc', 'xfmr', 'vfd'].some(v => has(s, 'equip', v))
+const ehVolts = (v?: string) => (v ? Number(v.match(/^(\d+)/)?.[1]) : undefined)
+
 export const EHOUSE: Family = {
   id: 'ehouse',
   name: 'E-house / power skid',
@@ -368,6 +373,33 @@ export const EHOUSE: Family = {
         { k: 'equip', l: 'Equipment', kind: 'multi', req: true, opts: EH_EQUIP },
         { k: 'mvv', l: 'Incoming voltage', kind: 'chips', req: true, opts: ['600 V', '4.16 kV', '13.8 kV', '25 kV', '27.6 kV', '34.5 kV'].map(v => ({ v, l: v })) },
         { k: 'load', l: 'Connected load', kind: 'text', ph: 'e.g. 2.5 MVA', help: 'Approximate. It sizes the HVAC and the incoming gear.' },
+      ],
+    },
+    {
+      id: 'ratings', t: 'Ratings', h: 'Ratings of the main equipment',
+      lead: 'Answer for the equipment you picked. Type any size the chips do not cover; leave a question blank if it is not decided yet.',
+      fields: [
+        {
+          k: 'lvv', l: 'Low-voltage system', kind: 'chips', show: s => ehLv(s),
+          opts: EH_LV.map(([v, l]) => ({ v, l })),
+        },
+        {
+          k: 'xkva', l: 'Transformer rating (each)', kind: 'chips', sum: 'Transformer rating', show: s => has(s, 'equip', 'xfmr'),
+          opts: kvaOpts(EH_KVA, 15, 15000, () => ''),
+          custom: () => ({ min: 15, max: 15000, unit: 'kVA' }),
+        },
+        { k: 'xqty', l: 'Number of transformers', kind: 'chips', def: '1', show: s => has(s, 'equip', 'xfmr'), opts: ['1', '2', '3', '4'].map(v => ({ v, l: v === '4' ? '4 or more' : v })) },
+        {
+          k: 'mvbus', l: 'MV switchgear main bus', kind: 'chips', show: s => has(s, 'equip', 'mvsg'),
+          opts: [600, 1200, 2000, 3000].map(n => ({ v: String(n), l: `${n.toLocaleString('en-CA')} A` })),
+        },
+        {
+          k: 'lvbus', l: 'LV switchboard main bus', kind: 'chips', show: s => has(s, 'equip', 'swbd'),
+          opts: [400, 600, 800, 1200, 1600, 2000, 2500, 3000, 4000, 5000, 6000].map(n => ({ v: String(n), l: `${n.toLocaleString('en-CA')} A` })),
+          custom: () => ({ min: 100, max: 6000, unit: 'A' }),
+        },
+        { k: 'ups', l: 'UPS rating', kind: 'text', ph: 'e.g. 80 kVA, 15 min runtime', show: s => has(s, 'equip', 'ups') },
+        { k: 'mcc', l: 'MCC and drives', kind: 'text', ph: 'e.g. 1 MCC, 24 buckets, 6 VFDs up to 200 HP', show: s => has(s, 'equip', 'mcc') || has(s, 'equip', 'vfd') },
       ],
     },
     {
@@ -403,17 +435,22 @@ export const EHOUSE: Family = {
       out.push({ level: 'note', k: 'equip', msg: 'An MV supply feeding an LV switchboard needs a step-down transformer: inside the room or outside on a pad?' })
     if (Number(s.cold) <= -45 && s.hvac === 'n')
       out.push({ level: 'warn', k: 'hvac', msg: 'At −45 °C and below, a single heater failure can freeze batteries and drives. N+1 is strongly advised.' })
+    if (s.mvv === '600 V' && has(s, 'equip', 'mvsg'))
+      out.push({ level: 'warn', k: 'mvv', msg: 'MV switchgear is ticked but the supply is 600 V. Pick the medium-voltage supply, or untick MV switchgear.' })
+    if (s.mvv === '600 V' && has(s, 'equip', 'xfmr') && s.lvv?.startsWith('600'))
+      out.push({ level: 'note', k: 'xkva', msg: 'With a 600 V supply and a 600 V system, the transformers are usually 600 V to 120/208 V units for small power and lighting. Say so in the notes if they do something else.' })
     if (has(s, 'equip', 'ups') && !has(s, 'acc', 'fire'))
       out.push({ level: 'note', k: 'acc', msg: 'Battery rooms usually need fire detection and hydrogen or off-gas ventilation.' })
     return out
   },
   derive: s => [
+    ...(s.xkva && s.lvv && Number(s.xkva) && ehVolts(s.lvv) ? [{ l: 'Transformer secondary full-load current', v: amps(fla(Number(s.xkva), ehVolts(s.lvv)!, '3')), note: 'Each unit' }] : []),
     { l: 'Structure', v: 'Insulated steel house on a structural skid' },
     { l: 'Testing', v: 'Full functional test of the complete room before shipment' },
     ...(s.cold ? [{ l: 'Winter design', v: `${s.cold} °C ambient` }] : []),
   ],
   standards: s => ['CSA C22.1', 'CSA C22.2 No. 31', 'CSA C22.2 No. 244', 'CSA Z462', ...(s.haz === 'c1d2' ? ['CSA C22.2 No. 213 / UL 121201'] : [])],
-  headline: s => ['E-house', s.mvv && `with ${s.mvv} incoming`].filter(Boolean).join(' '),
+  headline: s => ['E-house', s.mvv && `with ${s.mvv} incoming`, s.lvv && `and a ${s.lvv} system`].filter(Boolean).join(' '),
   codeParts: s => [s.mvv?.replace(/[ .]/g, '').toUpperCase(), (s.equip ?? '').split('|').filter(Boolean).length ? `${(s.equip ?? '').split('|').filter(Boolean).length}EQ` : undefined, s.cold && `${s.cold.replace("-", "M")}C`],
   diagram: s => ({ kind: 'room', blocks: (s.equip ?? '').split('|').filter(Boolean).map(v => EH_EQUIP.find(o => o.v === v)?.l ?? v), caption: s.mvv && `${s.mvv} incoming` }),
 }

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import type { Family, Field, Issue, Values } from '@/lib/configurator/types'
 import {
-  FAMILIES, configCode, derived, familyById, fromQuery, issues, missing, normalize, optsOf,
+  FAMILIES, configCode, customValue, derived, familyById, fmtNum, fromQuery, issues, missing, normalize, optsOf,
   plainText, stepsOf, summary, toQuery,
 } from '@/lib/configurator/engine'
 import { trackLead } from '@/lib/analytics'
@@ -336,6 +336,7 @@ function FieldView({ field, values, issuesList, onSet, onToggle }: { field: Fiel
           ))}
         </div>
       )}
+      {field.kind === 'chips' && field.custom && <CustomInput field={field} values={values} onSet={onSet} />}
 
       {field.kind === 'multi' && (
         <div className="cf-chips cf-multi">
@@ -362,6 +363,38 @@ function FieldView({ field, values, issuesList, onSet, onToggle }: { field: Fiel
       )}
       {issuesList.map(i => <p key={i.msg} className={`cf-issue is-${i.level}`} role={i.level === 'error' ? 'alert' : undefined}><IssueIcon level={i.level} />{i.msg}</p>)}
     </fieldset>
+  )
+}
+
+/** "Other size" box under chips that accept a typed number (non-standard kVA and the like) */
+function CustomInput({ field, values, onSet }: { field: Field; values: Values; onSet: StepViewProps['onSet'] }) {
+  const range = field.custom?.(values)
+  const cur = customValue(field, values)
+  const [txt, setTxt] = useState(cur ? String(cur.n) : '')
+  // A chip was picked (or the answer cleared): empty the box
+  const v = values[field.k]
+  const [seen, setSeen] = useState(v)
+  if (v !== seen) { setSeen(v); if (!cur) setTxt('') }
+  if (!range) return null
+  const id = `cf-${field.k}-custom`
+  return (
+    <div className={`cf-custom${cur ? ' is-on' : ''}`}>
+      <label htmlFor={id}>Other size</label>
+      <span className="cf-custom-box">
+        <input
+          id={id} className="cf-input" type="text" inputMode="decimal" autoComplete="off" value={txt}
+          placeholder={`${fmtNum(range.min)} – ${fmtNum(range.max)}`}
+          onChange={e => {
+            const raw = e.target.value.replace(/[^\d.]/g, '').slice(0, 9)
+            setTxt(raw)
+            if (/^\d+(\.\d+)?$/.test(raw) && Number(raw) > 0) onSet(field.k, String(Number(raw)))
+            else if (!raw && cur) onSet(field.k, undefined)
+          }}
+        />
+        <span className="cf-custom-unit">{range.unit}</span>
+      </span>
+      <small>Any size from {fmtNum(range.min)} to {fmtNum(range.max)} {range.unit}. A CANDRON engineer confirms the design.</small>
+    </div>
   )
 }
 
@@ -451,7 +484,7 @@ function SpecSheet({ family, values, code, issuesList }: { family: Family; value
             </section>
           ))}
           {der.length > 0 && (
-            <section className="cf-sheet-sec">
+            <section className="cf-sheet-sec cf-sheet-der-body">
               <h4>Worked out from the answers</h4>
               <table><tbody>{der.map(r => <tr key={r.l}><th>{r.l}</th><td>{r.v}{r.note && <small> ({r.note})</small>}</td></tr>)}</tbody></table>
             </section>
@@ -469,7 +502,15 @@ function SpecSheet({ family, values, code, issuesList }: { family: Family; value
         </div>
         <div className="cf-sheet-aside">
           <div className="cf-sheet-diagram"><Diagram d={family.diagram(values)} /></div>
-          <p className="cf-sheet-lt"><b>Lead time and pricing</b><br />Confirmed by a CANDRON engineer on the written quotation.</p>
+          <div className="cf-sheet-facts">
+            {der.length > 0 && (
+              <section className="cf-sheet-sec cf-sheet-der-aside">
+                <h4>Worked out from the answers</h4>
+                <table><tbody>{der.map(r => <tr key={r.l}><th>{r.l}</th><td>{r.v}{r.note && <small> ({r.note})</small>}</td></tr>)}</tbody></table>
+              </section>
+            )}
+            <p className="cf-sheet-lt"><b>Lead time and pricing</b><br />Confirmed by a CANDRON engineer on the written quotation.</p>
+          </div>
         </div>
       </div>
       <div className="cf-sheet-foot">

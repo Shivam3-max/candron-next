@@ -35,7 +35,7 @@ const secCurrentWarn = (s: Values): Issue[] => {
 
 /* ── Padmount ─────────────────────────────────────────────────────────── */
 
-const PM_3PH = [45, 75, 112.5, 150, 225, 300, 500, 750, 1000, 1500, 2000, 2500, 3000, 3750, 5000, 7500, 10000]
+const PM_3PH = [25, 45, 75, 112.5, 150, 225, 300, 500, 750, 1000, 1500, 2000, 2500, 3000, 3750, 5000, 7500, 10000]
 const PM_1PH = [10, 15, 25, 37.5, 50, 75, 100, 167, 250]
 const PM_PRI: Opt[] = [
   '4.16 kV', '4.16 kV GrdY/2.4 kV', '8.32 kV GrdY/4.8 kV', '12.47 kV GrdY/7.2 kV', '13.8 kV', '13.8 kV GrdY/7.97 kV',
@@ -80,7 +80,9 @@ export const PADMOUNT: Family = {
             ? kvaOpts(PM_1PH, 10, 250, () => '')
             : s.type === 'inv'
               ? kvaOpts(PM_3PH, 500, 7500, () => 'Inverter step-up range is 500 – 7,500 kVA')
-              : kvaOpts(PM_3PH, 45, 10000, () => ''),
+              : kvaOpts(PM_3PH, 25, 10000, () => ''),
+          help: 'Pick a standard rating or type the size you need.',
+          custom: s => s.phase === '1' ? { min: 10, max: 250, unit: 'kVA' } : s.type === 'inv' ? { min: 500, max: 7500, unit: 'kVA' } : { min: 25, max: 10000, unit: 'kVA' },
         },
         { k: 'freq', l: 'Frequency', kind: 'chips', def: '60', opts: [{ v: '60', l: '60 Hz' }, { v: '50', l: '50 Hz' }] },
       ],
@@ -226,6 +228,8 @@ export const SUBSTATION: Family = {
           opts: s => s.type === 'power'
             ? POWER_MVA.map(n => ({ v: String(n * 1000), l: `${n} MVA` }))
             : kvaOpts(UNIT_KVA, 300, 5000, () => ''),
+          help: 'Pick a standard rating or type the size you need.',
+          custom: s => s.type === 'power' ? { min: 5000, max: 100000, unit: 'kVA' } : { min: 300, max: 5000, unit: 'kVA' },
         },
         {
           k: 'cool', l: 'Cooling stages', kind: 'tiles', def: 'onan',
