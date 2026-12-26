@@ -13,7 +13,7 @@ cta: See unit substation transformers | /products/transformers/substation/unit
 
 ## Key takeaways
 
-- Padmount: cable in, cable out, locked cabinet, safe in public areas, from 45 kVA up to 10,000 kVA.
+- Padmount: cable in, cable out, locked cabinet, safe in public areas, from 25 kVA up to 10,000 kVA.
 - Unit substation: close-coupled to switchgear and switchboards, from about 300 to 5,000 kVA, usually in a controlled area.
 - Padmounts are very much still used. They are the most common commercial three-phase transformer in Canada.
 - Pick unit substations when you want a compact, close-coupled lineup with bus connections rather than long cable runs.
@@ -25,7 +25,7 @@ cta: See unit substation transformers | /products/transformers/substation/unit
 | Construction | Sealed tank with a lockable front cabinet | Tank with flanged throats or bus connections on each side |
 | HV connection | Underground cable to bushings or elbows (dead-front or live-front) | Bolted to the MV switch or switchgear throat |
 | LV connection | Cable or bus duct from the LV compartment | Bolted to the LV switchboard or switchgear |
-| Size range (CANDRON) | 45–10,000 kVA three-phase | 300–5,000 kVA |
+| Size range (CANDRON) | 25–10,000 kVA three-phase | 300–5,000 kVA |
 | Standards | CSA C227.4, IEEE C57.12.34 | IEEE C57.12.36 (liquid-filled) |
 | Location | Outdoors, including public areas | Indoors in an electrical room, or outdoors in a fenced yard |
 | Tamper-resistance | Built in | Relies on the room or fence |

@@ -14,7 +14,7 @@ const categories = [
     num: '01',
     name: 'Padmount Transformers',
     sub: 'Liquid-Filled · Underground Distribution',
-    desc: 'Tamper-resistant, compartmentalized liquid-filled units for underground cable systems: three-phase 45 – 10,000 kVA, single-phase 10 – 250 kVA, and inverter-duty step-up units for solar and storage.',
+    desc: 'Tamper-resistant, compartmentalized liquid-filled units for underground cable systems: three-phase 25 – 10,000 kVA, single-phase 10 – 250 kVA, and inverter-duty step-up units for solar and storage.',
     href: '/products/transformers/padmount',
     specs: ['10 kVA – 10 MVA', 'Up to 34.5 kV primary', 'CSA C227 / IEEE C57.12'],
     types: ['Three-Phase Padmount', 'Single-Phase Padmount', 'Inverter-Duty Step-Up'],

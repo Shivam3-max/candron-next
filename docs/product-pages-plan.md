@@ -65,7 +65,7 @@ Dry-type is rebuilt on the same engine, so every range behaves the same:
 
 | Family | Products | Range (CANDRON's offer) |
 |---|---|---|
-| **Padmount** (`/products/transformers/padmount`) | Three-phase padmount · Single-phase padmount · Inverter-duty / step-up padmount | 3φ 45 – 10,000 kVA ≤ 46 kV · 1φ 10 – 250 kVA ≤ 34.5 kV · step-up 500 – 7,500 kVA |
+| **Padmount** (`/products/transformers/padmount`) | Three-phase padmount · Single-phase padmount · Inverter-duty / step-up padmount | 3φ 25 – 10,000 kVA ≤ 46 kV · 1φ 10 – 250 kVA ≤ 34.5 kV · step-up 500 – 7,500 kVA |
 | **Substation** (`/products/transformers/substation`) | Unit substation transformer · Power transformer · Portable substation & power skid | 300 – 5,000 kVA ≤ 35 kV · 5 – 100 MVA ≤ 230 kV · skid/trailer up to 12.5 MVA |
 | **Polemount** (`/products/transformers/polemount`) | Single-phase polemount · Three-phase polemount | 5 – 333 kVA · 15 – 300 kVA |
 

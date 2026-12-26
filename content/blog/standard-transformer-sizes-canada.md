@@ -30,7 +30,7 @@ cta: Size it with the kVA calculator | /resources/kva-calculator
 | Unit substation | 500, 750, 1,000, 1,500, 2,000, 2,500, 3,000, 3,750, 5,000 |
 | Power transformers | Rated in MVA, from 5 MVA up, often with fan-cooled ratings |
 
-CANDRON's ranges cover single-phase dry-type from 3 to 350 kVA, three-phase dry-type from 5 to 900 kVA, three-phase padmount from 45 to 10,000 kVA, single-phase polemount from 5 to 333 kVA, three-phase polemount from 30 to 300 kVA, and unit substation from 300 to 5,000 kVA.
+CANDRON's ranges cover single-phase dry-type from 3 to 350 kVA, three-phase dry-type from 5 to 900 kVA, three-phase padmount from 25 to 10,000 kVA, single-phase polemount from 5 to 333 kVA, three-phase polemount from 30 to 300 kVA, and unit substation from 300 to 5,000 kVA.
 
 ## Why the sizes follow this pattern
 
