@@ -37,7 +37,11 @@ export interface Field {
   show?: (s: Values) => boolean
   /** Label used in the summary and spec sheet when it differs from the question */
   sum?: string
+  /** Chips that also take a typed number (e.g. a non-standard kVA) within the range given */
+  custom?: (s: Values) => CustomRange | undefined
 }
+
+export interface CustomRange { min: number; max: number; unit: string }
 
 export interface Step {
   id: string

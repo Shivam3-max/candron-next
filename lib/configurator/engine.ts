@@ -1,4 +1,4 @@
-import type { Derived, Family, Field, Issue, Opt, Step, Values } from './types'
+import type { CustomRange, Derived, Family, Field, Issue, Opt, Step, Values } from './types'
 import { DRY_LV, DRY_MV } from './families/dry'
 import { PADMOUNT, SUBSTATION } from './families/liquid'
 import { EHOUSE, LOADBANK, LV_DIST, MV_SG } from './families/distribution'
@@ -51,6 +51,15 @@ export function optsOf(field: Field, s: Values): Opt[] {
 const visible = (field: Field, s: Values) => !field.show || field.show(s)
 const defOf = (field: Field, s: Values) => (typeof field.def === 'function' ? field.def(s) : field.def)
 
+const NUM = /^\d+(\.\d+)?$/
+/** A typed number on a chip field that takes custom values (not one of the chips) */
+export function customValue(field: Field, s: Values): { n: number; range: CustomRange } | undefined {
+  const v = s[field.k], range = field.custom?.(s)
+  if (!v || !range || !NUM.test(v) || optsOf(field, s).some(o => o.v === v)) return undefined
+  return { n: Number(v), range }
+}
+export const fmtNum = (n: number) => n.toLocaleString('en-CA', { maximumFractionDigits: 2 })
+
 /**
  * Apply defaults and drop answers that no longer exist (e.g. a kVA that isn't on the new phase's ladder).
  * Answers that exist but are disabled are kept, so the user sees why they need changing.
@@ -66,7 +75,8 @@ export function normalize(f: Family, input: Values): Values {
         const v = next[field.k]
         if (field.opts && v) {
           const vals = optsOf(field, next).map(o => o.v)
-          const kept = field.kind === 'multi' ? v.split('|').filter(x => vals.includes(x)).join('|') : vals.includes(v) ? v : ''
+          const kept = field.kind === 'multi' ? v.split('|').filter(x => vals.includes(x)).join('|')
+            : vals.includes(v) || (field.custom?.(next) && NUM.test(v)) ? v : ''
           if (kept) next[field.k] = kept; else delete next[field.k]
         }
         if (next[field.k] === undefined) {
@@ -97,6 +107,9 @@ export function issues(f: Family, s: Values): Issue[] {
           const o = opts.find(o => o.v === x)
           if (o?.off) out.push({ level: 'error', k: field.k, msg: `${field.l}: ${o.l} — ${o.off}.` })
         }
+        const c = customValue(field, s)
+        if (c && (c.n < c.range.min || c.n > c.range.max))
+          out.push({ level: 'error', k: field.k, msg: `${field.l}: ${fmtNum(c.n)} ${c.range.unit} is outside the range we offer here (${fmtNum(c.range.min)} – ${fmtNum(c.range.max)} ${c.range.unit}).` })
       }
     }
   }
@@ -116,6 +129,8 @@ export function answerLabel(field: Field, s: Values): string | undefined {
   const v = s[field.k]
   if (!v) return undefined
   if (!field.opts) return v
+  const c = customValue(field, s)
+  if (c) return `${fmtNum(c.n)} ${c.range.unit} (non-standard)`
   const opts = optsOf(field, s)
   return v.split('|').map(x => opts.find(o => o.v === x)?.l ?? x).join(', ')
 }
